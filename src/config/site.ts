@@ -1,0 +1,53 @@
+// Thông tin quán — sửa ở đây là cả web cập nhật theo.
+export const SITE = {
+  name: 'Gulango 7',
+  tagline: 'Gulyásleves & Lángos',
+  googleName: 'Gulango 7 – Gulyásleves & Lángos',
+
+  // Chưa mua tên miền: đổi thành tên miền thật khi đã mua (không có dấu / ở cuối).
+  url: 'https://gulango7.com',
+
+  address: {
+    street: 'Rumbach Sebestyén u. 7',
+    postalCode: '1075',
+    city: 'Budapest',
+    district: 'VII.',
+    country: 'HU',
+    full: 'Rumbach Sebestyén u. 7, 1075 Budapest',
+  },
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Gulango%207%20Rumbach%20Sebesty%C3%A9n%20u.%207%201075%20Budapest',
+  mapsEmbedUrl: 'https://www.google.com/maps?q=Rumbach%20Sebesty%C3%A9n%20u.%207%2C%201075%20Budapest&output=embed',
+
+  phone: { display: '+36 30 699 9099', raw: '+36306999099' },
+  email: 'gulangorestaurant@gmail.com',
+
+  hours: { opens: '11:00', closes: '00:00', kitchenLast: '23:30' },
+
+  // Mạng xã hội: bật `enabled: true` khi tài khoản đã được tạo.
+  social: {
+    facebook: { url: 'https://www.facebook.com/gulangobudapest', enabled: false },
+    instagram: { url: 'https://www.instagram.com/gulangobudapest', enabled: false },
+    tiktok: { url: 'https://www.tiktok.com/@gulangobudapest', enabled: false },
+  },
+
+  // Meta Pixel: để trống thì web không tải Pixel và không hiện thanh cookie.
+  metaPixelId: '',
+
+  // Đặt bàn: dán URL Web App của Google Apps Script (xem apps-script/HUONG-DAN.md).
+  // Để trống thì phần đặt bàn hiện nút gọi điện thay cho form.
+  reservationEndpoint: '',
+
+  serviceChargePercent: 13,
+};
+
+// Quy tắc đặt bàn — giống Mây và Gạo
+export const BOOKING = {
+  slotStart: '11:00',
+  slotEnd: '23:00', // khung đặt cuối; bếp nhận món đến 23:30
+  slotMinutes: 30,
+  minAdvanceMinutes: 60,
+  maxAdvanceDays: 3,
+  maxGuestsOnline: 10,
+  holdTableMinutes: 20,
+  timezone: 'Europe/Budapest',
+};

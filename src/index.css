@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+/* Màu lấy theo logo và menu in: đỏ paprika, xanh lá đậm, nền kem giấy, vàng ánh kim */
+@theme {
+  --color-paprika: #8E1B1B;
+  --color-paprika-dark: #6E1212;
+  --color-forest: #1E4D2B;
+  --color-forest-dark: #153A20;
+  --color-cream: #F7EFE2;
+  --color-parchment: #EFE3CE;
+  --color-gold: #C49A4A;
+  --color-ink: #2A1B14;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { background: var(--color-cream); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); }
+}
+
+/* Viền hoa văn nhẹ kiểu dân gian Hungary, dùng cho nền khối */
+.folk-bg {
+  background-color: var(--color-cream);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(142, 27, 27, 0.07) 1px, transparent 0);
+  background-size: 22px 22px;
+}
