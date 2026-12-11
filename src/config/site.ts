@@ -15,8 +15,8 @@ export const SITE = {
     country: 'HU',
     full: 'Rumbach Sebestyén u. 7, 1075 Budapest',
   },
-  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Gulango%207%20Rumbach%20Sebesty%C3%A9n%20u.%207%201075%20Budapest',
-  mapsEmbedUrl: 'https://www.google.com/maps?q=Rumbach%20Sebesty%C3%A9n%20u.%207%2C%201075%20Budapest&output=embed',
+  mapsUrl: 'https://www.google.com/maps?cid=11030381047217407043',
+  mapsEmbedUrl: 'https://maps.google.com/maps?q=Gulango+7+%E2%80%93+Guly%C3%A1sleves+%26+L%C3%A1ngos,+Rumbach+Sebesty%C3%A9n+u.+7,+1075+Budapest&ll=47.4973364,19.0592845&z=17&output=embed',
 
   phone: { display: '+36 30 699 9099', raw: '+36306999099' },
   email: 'gulangorestaurant@gmail.com',
