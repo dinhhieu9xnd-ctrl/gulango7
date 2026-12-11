@@ -16,3 +16,15 @@ Làm 1 lần, khoảng 10 phút, đăng nhập bằng **gulangorestaurant@gmail.
 Mỗi lượt đặt bàn: thêm 1 dòng vào sheet **Reservations** (cột Status = Pending), gửi email báo cho quán và email "đã nhận yêu cầu" cho khách.
 
 Lưu ý: mỗi lần sửa `Code.gs` phải **Triển khai → Quản lý các bản triển khai → Chỉnh sửa → Phiên bản mới** thì thay đổi mới có hiệu lực (URL giữ nguyên).
+
+## Telegram: báo đặt bàn + nút Xác nhận / Từ chối (giống Mây, Gạo)
+
+Mỗi bot Telegram chỉ nối được 1 webhook, nên Gulango 7 dùng **bot riêng** (không dùng chung bot của Mây/Gạo).
+
+1. Telegram → @BotFather → `/newbot` → đặt tên (vd. `Gulango 7 Booking`) và username kết thúc bằng `bot` → nhận **token**.
+2. Tạo nhóm Telegram (vd. "Gulango 7 – Đặt bàn"), thêm bot + nhân viên vào nhóm, nhắn 1 tin bất kỳ trong nhóm.
+3. Apps Script → ⚙️ Cài đặt dự án → Thuộc tính tập lệnh → thêm `TELEGRAM_BOT_TOKEN` = token. (Không dán token vào code.)
+4. Trình biên tập → chọn hàm `setupTelegram` → ▷ Chạy → cấp quyền (lần đầu). Hàm tự tìm nhóm, lưu `TELEGRAM_CHAT_ID`, gửi tin thử, nối webhook.
+5. Triển khai → Quản lý tùy chọn triển khai → ✏️ → Phiên bản: **Phiên bản mới** → Triển khai (URL giữ nguyên).
+
+Khi có khách đặt: nhóm nhận tin có nút ✅/❌ → bấm → Sheet cập nhật Status + người xử lý + giờ, khách nhận email xác nhận/từ chối (EN hoặc HU), tin Telegram ghi lại kết quả và ẩn nút.
