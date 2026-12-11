@@ -3,7 +3,7 @@
 Làm 1 lần, khoảng 10 phút, đăng nhập bằng **gulangorestaurant@gmail.com**.
 
 1. Vào https://sheets.new → đặt tên file: **Gulango 7 – Reservations**.
-2. Menu **Tiện ích mở rộng → Apps Script**.
+2. Vào https://script.google.com → **Dự án mới** (nếu Chrome đăng nhập nhiều tài khoản, mở từ Sheet có thể báo lỗi — tạo dự án riêng như vậy là ổn). Sửa `SPREADSHEET_ID` trong code thành ID của Sheet (đoạn giữa `/d/` và `/edit` trên link Sheet).
 3. Xoá hết nội dung mẫu, dán toàn bộ nội dung file `Code.gs` (trong thư mục này) → bấm **Lưu**.
 4. Bấm **Triển khai → Tùy chọn triển khai mới**:
    - Loại: **Ứng dụng web**

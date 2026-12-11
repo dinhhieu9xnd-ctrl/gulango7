@@ -35,7 +35,7 @@ export const SITE = {
 
   // Đặt bàn: dán URL Web App của Google Apps Script (xem apps-script/HUONG-DAN.md).
   // Để trống thì phần đặt bàn hiện nút gọi điện thay cho form.
-  reservationEndpoint: '',
+  reservationEndpoint: 'https://script.google.com/macros/s/AKfycbzuzfkuykVWCOsuU7T7owd_uH4djoi3FeStUFYtJKeZwntjDeBvyLflNbKqF2cbWx-LIQ/exec',
 
   serviceChargePercent: 13,
 };

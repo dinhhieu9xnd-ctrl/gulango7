@@ -6,7 +6,15 @@
  */
 const RESTAURANT_EMAIL = 'gulangorestaurant@gmail.com';
 const SHEET_NAME = 'Reservations';
+// Google Sheet "Gulango 7 – Reservations" (tài khoản gulangorestaurant@gmail.com)
+const SPREADSHEET_ID = '1HobJXznmhZEmoi5doCFwUeJ3tN9gJjjlopK-d9dIsD8';
 const HEADERS = ['Booking ID', 'Created', 'Date', 'Time', 'Guests', 'Name', 'Email', 'Phone', 'Requests', 'Language', 'Source', 'Status'];
+
+// Chạy hàm này 1 lần để cấp quyền (Sheet + Gmail) cho script
+function authorize() {
+  SpreadsheetApp.openById(SPREADSHEET_ID).getName();
+  MailApp.getRemainingDailyQuota();
+}
 
 function doPost(e) {
   try {
@@ -35,7 +43,7 @@ function doPost(e) {
 }
 
 function getSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);
