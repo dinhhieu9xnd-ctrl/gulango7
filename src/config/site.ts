@@ -5,7 +5,7 @@ export const SITE = {
   googleName: 'Gulango 7 – Gulyásleves & Lángos',
 
   // Chưa mua tên miền: đổi thành tên miền thật khi đã mua (không có dấu / ở cuối).
-  url: 'https://gulango7.com',
+  url: 'https://gulangobudapest.com',
 
   address: {
     street: 'Rumbach Sebestyén u. 7',
