@@ -1,3 +1,4 @@
+import type React from 'react';
 import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 import type { Lang } from '../data/menu';
 import { UI } from '../data/i18n';
@@ -11,9 +12,9 @@ export function Contact({ lang }: { lang: Lang }) {
   return (
     <section id="contact" className="bg-forest py-16 sm:py-20 text-cream">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionHeading eyebrow={t.contactEyebrow} title={t.contactTitle} light />
+        <div className="reveal"><SectionHeading eyebrow={t.contactEyebrow} title={t.contactTitle} light /></div>
         <div className="grid gap-8 md:grid-cols-2 items-stretch">
-          <div className="space-y-6 text-base">
+          <div className="reveal space-y-6 text-base">
             <div className={row}><MapPin className={icon} />
               <div><p className="font-display text-lg font-bold text-gold">{t.address}</p>
                 <p className="mt-1 font-semibold">{SITE.address.full}</p>
@@ -33,7 +34,7 @@ export function Contact({ lang }: { lang: Lang }) {
                 <a href={`mailto:${SITE.email}`} className="mt-1 block font-semibold hover:text-gold break-all">{SITE.email}</a></div>
             </div>
           </div>
-          <div className="min-h-[300px] overflow-hidden rounded-2xl border-4 border-cream/15">
+          <div className="reveal min-h-[300px] overflow-hidden rounded-2xl border-4 border-cream/15 shadow-2xl" style={{ '--d': '150ms' } as React.CSSProperties}>
             <iframe title="Map" src={SITE.mapsEmbedUrl} className="h-full w-full min-h-[300px]" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
           </div>
         </div>

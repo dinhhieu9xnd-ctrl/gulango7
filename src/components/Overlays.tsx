@@ -8,8 +8,8 @@ export function PrivacyModal({ lang, onClose }: { lang: Lang; onClose: () => voi
   const t = UI[lang];
   const hu = lang === 'hu';
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-cream p-6 sm:p-8 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-bg fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4" role="dialog" aria-modal="true" onClick={onClose}>
+      <div className="modal-card max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-cream p-6 sm:p-8 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <h3 className="text-2xl font-bold text-forest">{t.privacyTitle}</h3>
         <div className="mt-4 space-y-3 text-sm leading-relaxed text-ink/80">
           {hu ? (

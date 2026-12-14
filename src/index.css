@@ -62,3 +62,49 @@
 
 /* Dòng chấm nối tên món và giá, như thực đơn in */
 .leader { flex: 1; border-bottom: 2px dotted rgba(42, 25, 18, 0.25); margin: 0 0.5rem 0.35rem; min-width: 1rem; }
+
+/* ───────── Chuyển động (một nhịp, nhẹ; tắt khi người dùng chọn giảm chuyển động) ───────── */
+
+/* Phần đầu trang: chữ nổi lên lần lượt, ảnh vòm thu nhẹ như máy quay lùi lại */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes settle { from { transform: scale(1.12); } to { transform: scale(1); } }
+@keyframes stamp { 0% { opacity: 0; transform: scale(0.6) rotate(-18deg); } 70% { opacity: 1; transform: scale(1.06) rotate(4deg); } 100% { opacity: 1; transform: none; } }
+.hero-rise { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+.hero-settle { animation: settle 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.hero-stamp { animation: stamp 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.7s both; }
+
+/* Hiện dần khi cuộn tới (chỉ bật sau khi JS chạy, nên không ẩn nội dung với Google) */
+.reveal-ready .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: var(--d, 0ms); }
+.reveal-ready .reveal.is-in { opacity: 1; transform: none; }
+
+/* Đĩa treo tường: rơi xuống móc rồi đung đưa nhẹ */
+@keyframes hang { 0% { opacity: 0; transform: translateY(-34px) rotate(-9deg); } 55% { opacity: 1; transform: translateY(0) rotate(4deg); } 78% { transform: rotate(-2deg); } 100% { opacity: 1; transform: none; } }
+.reveal-ready .plate-hang { opacity: 0; transform-origin: 50% -12px; }
+.reveal-ready .plate-hang.is-in { opacity: 1; transform: none; animation: hang 1.1s cubic-bezier(0.25, 0.8, 0.3, 1) both; animation-delay: var(--d, 0ms); }
+.plate-btn .plate { transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.5s ease; transform-origin: 50% -12px; }
+.plate-btn:hover .plate, .plate-btn:focus-visible .plate { transform: rotate(-5deg) translateY(-4px); box-shadow: 0 0 0 10px var(--color-paper), 0 0 0 12px rgba(42, 25, 18, 0.18), 0 28px 38px -12px rgba(42, 25, 18, 0.7); }
+.plate-btn .plate-tag { opacity: 0; transform: translateY(6px); transition: opacity 0.3s ease, transform 0.3s ease; }
+.plate-btn:hover .plate-tag, .plate-btn:focus-visible .plate-tag { opacity: 1; transform: none; }
+@media (hover: none) { .plate-btn .plate-tag { opacity: 1; transform: none; } }
+
+/* Nút: nhấc nhẹ khi rê chuột */
+.btn-lift { transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease; }
+.btn-lift:hover { transform: translateY(-2px); box-shadow: 0 12px 22px -12px rgba(0, 0, 0, 0.55); }
+.btn-lift:active { transform: translateY(0); }
+
+/* Ảnh trong khung: phóng chậm khi rê chuột */
+.zoom-frame { overflow: hidden; }
+.zoom-frame img { transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.zoom-frame:hover img, .zoom-frame:focus-visible img { transform: scale(1.06); }
+
+/* Bảng mở ra: nền mờ dần, khung trượt lên */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
+.modal-bg { animation: fade-in 0.25s ease both; }
+.modal-card { animation: pop-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.tab-panel-in { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Liên kết trong thanh menu: gạch chân chạy ra từ giữa */
+.nav-link { position: relative; }
+.nav-link::after { content: ''; position: absolute; left: 50%; right: 50%; bottom: -6px; height: 2px; background: var(--color-gold); transition: left 0.3s ease, right 0.3s ease; }
+.nav-link:hover::after, .nav-link[aria-current='true']::after { left: 0; right: 0; }

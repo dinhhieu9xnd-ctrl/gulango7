@@ -8,6 +8,9 @@ import { About } from './components/About';
 import { Reservation } from './components/Reservation';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
+import { Stories } from './components/Stories';
+import { Space } from './components/Space';
+import { useReveal } from './lib/reveal';
 import { CookieBanner, MobileBar, PrivacyModal } from './components/Overlays';
 import { applyLanguageToPage, getPreferredLanguage, saveLanguage } from './lib/language';
 import { getConsent, initPixel, pixelEnabled, setConsent } from './lib/metaPixel';
@@ -16,6 +19,7 @@ export default function App({ initialLang = 'en' as Lang }: { initialLang?: Lang
   const [lang, setLangState] = useState<Lang>(initialLang);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [showCookieBanner, setShowCookieBanner] = useState(false);
+  useReveal();
 
   const setLang = (l: Lang) => {
     setLangState(l);
@@ -47,6 +51,8 @@ export default function App({ initialLang = 'en' as Lang }: { initialLang?: Lang
       <main>
         <Hero lang={lang} />
         <Signature lang={lang} />
+        <Stories lang={lang} />
+        <Space lang={lang} />
         <MenuSection lang={lang} />
         <About lang={lang} />
         <Reservation lang={lang} onOpenPrivacy={() => setPrivacyOpen(true)} />

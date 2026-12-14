@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Lang } from '../data/menu';
 import { ALLERGENS, MENU, formatPrice } from '../data/menu';
 import { UI } from '../data/i18n';
@@ -9,10 +9,17 @@ export function MenuSection({ lang }: { lang: Lang }) {
   const t = UI[lang];
   const [active, setActive] = useState(MENU[0].id);
 
+  // Các nút "Xem súp / Xem lángos…" ở chỗ khác trên trang mở đúng nhóm món
+  useEffect(() => {
+    const h = (e: Event) => { const id = (e as CustomEvent<string>).detail; if (MENU.some((c) => c.id === id)) setActive(id); };
+    window.addEventListener('menu:tab', h);
+    return () => window.removeEventListener('menu:tab', h);
+  }, []);
+
   return (
     <section id="menu" className="bg-cream py-16 sm:py-24">
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
-        <SectionHeading eyebrow={t.menuEyebrow} title={t.menuTitle} />
+        <div className="reveal"><SectionHeading eyebrow={t.menuEyebrow} title={t.menuTitle} /></div>
 
         {/* Thanh chọn nhóm món */}
         <div className="-mx-4 px-4 overflow-x-auto">
@@ -24,7 +31,7 @@ export function MenuSection({ lang }: { lang: Lang }) {
                 role="tab"
                 aria-selected={active === c.id}
                 onClick={() => setActive(c.id)}
-                className={`-mb-px whitespace-nowrap border-b-[3px] px-3.5 py-2.5 font-display text-lg font-bold transition-colors ${
+                className={`-mb-px whitespace-nowrap border-b-[3px] px-3.5 py-2.5 font-display text-lg font-bold transition-[color,border-color] duration-300 ${
                   active === c.id ? 'border-paprika text-paprika' : 'border-transparent text-ink/55 hover:text-ink'
                 }`}
               >
@@ -40,7 +47,7 @@ export function MenuSection({ lang }: { lang: Lang }) {
             key={c.id}
             role="tabpanel"
             hidden={active !== c.id}
-            className="mt-8 rounded-sm bg-paper p-6 sm:p-10 outline outline-1 outline-paprika/30 outline-offset-[-10px] shadow-[0_24px_40px_-28px_rgba(42,25,18,0.45)]"
+            className="tab-panel-in mt-8 rounded-sm bg-paper p-6 sm:p-10 outline outline-1 outline-paprika/30 outline-offset-[-10px] shadow-[0_24px_40px_-28px_rgba(42,25,18,0.45)]"
           >
             <h3 className="text-center text-3xl font-extrabold text-paprika">{c.title[lang]}</h3>
             {c.groups.map((g, gi) => (
@@ -48,11 +55,12 @@ export function MenuSection({ lang }: { lang: Lang }) {
                 {g.title && <h4 className="mb-1 font-display text-xl font-bold italic text-forest">{g.title[lang]}</h4>}
                 <ul>
                   {g.items.map((i) => (
-                    <li key={i.id} className="py-3.5">
+                    <li key={i.id} className="-mx-3 rounded-md px-3 py-3.5 transition-colors hover:bg-parchment/45">
                       <div className="flex items-end">
                         <p className="font-bold text-ink">
                           {i.name[lang]}
                           {i.portion && <span className="ml-2 text-sm font-normal text-ink/55">{i.portion}</span>}
+                          {i.signature && <span className="ml-2 inline-block -translate-y-px rounded-full bg-paprika/10 px-2 py-0.5 align-middle font-display text-xs italic font-bold text-paprika">{t.houseFav}</span>}
                         </p>
                         <span className="leader" aria-hidden="true" />
                         <p className="shrink-0 text-right font-bold text-paprika whitespace-nowrap">{formatPrice(i.price, lang)}</p>

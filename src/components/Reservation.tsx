@@ -99,7 +99,7 @@ export function Reservation({ lang, onOpenPrivacy }: Props) {
   return (
     <section id="reserve" className="folk-bg py-16 sm:py-20">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <SectionHeading eyebrow={t.reserveEyebrow} title={t.reserveTitle} />
+        <div className="reveal"><SectionHeading eyebrow={t.reserveEyebrow} title={t.reserveTitle} /></div>
         <p className="-mt-4 mb-8 text-center text-ink/70">{t.reserveIntro(BOOKING.holdTableMinutes)}</p>
 
         {!online ? (
@@ -111,7 +111,7 @@ export function Reservation({ lang, onOpenPrivacy }: Props) {
             </div>
           </div>
         ) : (
-          <form onSubmit={submit} noValidate className="rounded-2xl bg-cream border border-paprika/20 p-5 sm:p-8 shadow-sm space-y-5">
+          <form onSubmit={submit} noValidate className="reveal rounded-2xl bg-paper border border-paprika/20 p-5 sm:p-8 shadow-[0_30px_50px_-30px_rgba(42,25,18,0.55)] space-y-5">
             <div>
               <span className={label}>{f.date}</span>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -180,7 +180,7 @@ export function Reservation({ lang, onOpenPrivacy }: Props) {
 
             {serverError && <p className="rounded-lg bg-paprika/10 px-4 py-3 text-sm text-paprika">{serverError}</p>}
 
-            <button type="submit" disabled={sending} className="w-full rounded-full bg-paprika py-3.5 font-bold text-cream hover:bg-paprika-dark disabled:opacity-60">
+            <button type="submit" disabled={sending} className="btn-lift w-full rounded-full bg-paprika py-3.5 font-bold text-cream hover:bg-paprika-dark disabled:opacity-60">
               {sending ? f.sending : f.submit}
             </button>
           </form>

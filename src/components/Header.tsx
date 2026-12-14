@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import type { Lang } from '../data/menu';
 import { UI } from '../data/i18n';
@@ -10,10 +10,24 @@ export function Header({ lang, onLang }: Props) {
   const [open, setOpen] = useState(false);
   const links = [
     { href: '#menu', label: t.nav.menu },
+    { href: '#space', label: t.nav.space },
     { href: '#about', label: t.nav.about },
     { href: '#reserve', label: t.nav.reserve },
     { href: '#contact', label: t.nav.contact },
   ];
+
+  const [scrolled, setScrolled] = useState(false);
+  const [current, setCurrent] = useState('');
+  useEffect(() => {
+    const onScroll = () => { setScrolled(window.scrollY > 12); if (window.scrollY < 300) setCurrent(''); };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    // Đánh dấu mục đang xem trên thanh menu
+    const ids = ['menu', 'space', 'about', 'reserve', 'contact'];
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && window.scrollY >= 300) setCurrent('#' + e.target.id); }), { rootMargin: '-45% 0px -50% 0px' });
+    ids.forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    return () => { window.removeEventListener('scroll', onScroll); io.disconnect(); };
+  }, []);
 
   const LangSwitch = () => (
     <div className="flex items-center rounded-full border border-cream/25 p-0.5 text-xs font-bold" role="group" aria-label="Language">
@@ -32,7 +46,7 @@ export function Header({ lang, onLang }: Props) {
   );
 
   return (
-    <header className="sticky top-0 z-40 bg-walnut/95 backdrop-blur border-b border-gold/20 text-cream">
+    <header className={`sticky top-0 z-40 bg-walnut/95 backdrop-blur border-b text-cream transition-[box-shadow,border-color] duration-300 ${scrolled ? 'border-gold/25 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)]' : 'border-transparent'}`}>
       <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <a href="#top" className="flex items-center gap-2.5 shrink-0" aria-label="Gulango 7">
           <img src="/logo.webp" alt="" width={40} height={40} className="h-10 w-10" />
@@ -42,15 +56,15 @@ export function Header({ lang, onLang }: Props) {
           </span>
         </a>
 
-        <nav className="hidden md:flex items-center gap-7 text-[0.95rem] font-medium text-cream/80">
+        <nav className="hidden md:flex items-center gap-6 lg:gap-7 text-[0.95rem] font-medium text-cream/80">
           {links.map((l) => (
-            <a key={l.href} href={l.href} className="hover:text-gold transition-colors">{l.label}</a>
+            <a key={l.href} href={l.href} aria-current={current === l.href ? 'true' : undefined} className={`nav-link transition-colors hover:text-gold ${current === l.href ? 'text-gold' : ''}`}>{l.label}</a>
           ))}
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
           <LangSwitch />
-          <a href="#reserve" className="rounded-full bg-gold px-5 py-2 text-sm font-bold text-walnut hover:bg-cream transition-colors">
+          <a href="#reserve" className="btn-lift rounded-full bg-gold px-5 py-2 text-sm font-bold text-walnut hover:bg-cream">
             {t.reserveCta}
           </a>
         </div>
