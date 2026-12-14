@@ -28,3 +28,12 @@ Mỗi bot Telegram chỉ nối được 1 webhook, nên Gulango 7 dùng **bot ri
 5. Triển khai → Quản lý tùy chọn triển khai → ✏️ → Phiên bản: **Phiên bản mới** → Triển khai (URL giữ nguyên).
 
 Khi có khách đặt: nhóm nhận tin có nút ✅/❌ → bấm → Sheet cập nhật Status + người xử lý + giờ, khách nhận email xác nhận/từ chối (EN hoặc HU), tin Telegram ghi lại kết quả và ẩn nút.
+
+## Email xin đánh giá Google sau bữa ăn (thêm 14/12/2026)
+
+- Hàm `sendReviewRequests` chạy tự động **10:00 mỗi sáng (giờ Budapest)**: khách có lượt đặt **hôm qua** đã được ✅ xác nhận sẽ nhận 1 email cảm ơn + nút "Write a review / Értékelés írása" (theo ngôn ngữ khách chọn).
+- Cột **"Review email"** trong Sheet ghi thời điểm đã gửi (hoặc `skipped` nếu email đó đã nhận trong 30 ngày, hoặc `error: …`).
+- Link đánh giá: `REVIEW_URL` = https://g.page/r/CUNEmPgeyROZEBM/review — đổi giờ gửi: `REVIEW_HOUR`, rồi chạy lại `setupReviewTrigger`.
+- Xem trước email: chạy `testReviewEmail` (gửi 2 email mẫu EN + HU tới gulangorestaurant@gmail.com).
+- Tắt: Apps Script → Trình kích hoạt (biểu tượng đồng hồ) → xoá trigger `sendReviewRequests`.
+- Đã chạy `setupReviewTrigger` và triển khai phiên bản 5 ngày 14/12/2026.
