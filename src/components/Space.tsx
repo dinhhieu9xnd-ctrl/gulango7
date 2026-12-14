@@ -14,6 +14,21 @@ const PHOTOS: { key: Key; src: string; w: number; h: number }[] = [
   { key: 'table', src: '/images/space-table.webp', w: 900, h: 1125 },
 ];
 
+// Ô ảnh — để ngoài Space để không bị tạo lại (mất hiệu ứng hiện dần) mỗi khi trang vẽ lại
+function Tile({ i, className, t, onOpen }: { i: number; className: string; t: (typeof UI)[Lang]; onOpen: (i: number) => void }) {
+  const p = PHOTOS[i];
+  return (
+    <button type="button" onClick={() => onOpen(i)} aria-label={`${t.openPhoto}: ${t.space[p.key]}`}
+      className={`zoom-frame reveal group relative block rounded-xl bg-walnut-2 text-left ${className}`}
+      style={{ '--d': `${i * 90}ms` } as React.CSSProperties}>
+      <img src={p.src} alt={t.space[p.key]} width={p.w} height={p.h} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      <span className="absolute inset-0 bg-gradient-to-t from-walnut/85 via-walnut/10 to-transparent" />
+      <span className="absolute bottom-2.5 left-3 right-3 sm:bottom-3 sm:left-4 sm:right-12 font-display text-sm sm:text-lg font-bold leading-tight text-cream line-clamp-2">{t.space[p.key]}</span>
+      <span className="absolute bottom-3 right-3 rounded-full bg-cream/15 p-2 text-cream opacity-0 group-hover:opacity-100 transition-opacity"><Expand size={16} /></span>
+    </button>
+  );
+}
+
 // Không gian quán: 1 ảnh lớn + 4 ảnh nhỏ (giống mục Our Space của Mây và Gạo), bấm để xem lớn
 export function Space({ lang }: { lang: Lang }) {
   const t = UI[lang];
@@ -22,20 +37,6 @@ export function Space({ lang }: { lang: Lang }) {
   const step = useCallback((d: number) => setIdx((i) => (i === null ? i : (i + d + PHOTOS.length) % PHOTOS.length)), []);
   const onKey = useCallback((e: KeyboardEvent) => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); }, [step]);
   useModal(idx !== null, close, onKey);
-
-  const Tile = ({ i, className }: { i: number; className: string }) => {
-    const p = PHOTOS[i];
-    return (
-      <button type="button" onClick={() => setIdx(i)} aria-label={`${t.openPhoto}: ${t.space[p.key]}`}
-        className={`zoom-frame reveal group relative block rounded-xl bg-walnut-2 text-left ${className}`}
-        style={{ '--d': `${i * 90}ms` } as React.CSSProperties}>
-        <img src={p.src} alt={t.space[p.key]} width={p.w} height={p.h} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-        <span className="absolute inset-0 bg-gradient-to-t from-walnut/85 via-walnut/10 to-transparent" />
-        <span className="absolute bottom-2.5 left-3 right-3 sm:bottom-3 sm:left-4 sm:right-12 font-display text-sm sm:text-lg font-bold leading-tight text-cream line-clamp-2">{t.space[p.key]}</span>
-        <span className="absolute bottom-3 right-3 rounded-full bg-cream/15 p-2 text-cream opacity-0 group-hover:opacity-100 transition-opacity"><Expand size={16} /></span>
-      </button>
-    );
-  };
 
   const cur = idx !== null ? PHOTOS[idx] : null;
 
@@ -48,11 +49,11 @@ export function Space({ lang }: { lang: Lang }) {
         </div>
 
         <div className="mt-12 grid gap-3 sm:gap-4 grid-cols-2 md:grid-cols-4 md:grid-rows-2 md:h-[34rem]">
-          <Tile i={0} className="col-span-2 md:row-span-2 aspect-[16/10] md:aspect-auto" />
-          <Tile i={1} className="aspect-[4/3] md:aspect-auto" />
-          <Tile i={2} className="aspect-[4/3] md:aspect-auto" />
-          <Tile i={3} className="aspect-[4/3] md:aspect-auto" />
-          <Tile i={4} className="aspect-[4/3] md:aspect-auto" />
+          <Tile t={t} onOpen={setIdx} i={0} className="col-span-2 md:row-span-2 aspect-[16/10] md:aspect-auto" />
+          <Tile t={t} onOpen={setIdx} i={1} className="aspect-[4/3] md:aspect-auto" />
+          <Tile t={t} onOpen={setIdx} i={2} className="aspect-[4/3] md:aspect-auto" />
+          <Tile t={t} onOpen={setIdx} i={3} className="aspect-[4/3] md:aspect-auto" />
+          <Tile t={t} onOpen={setIdx} i={4} className="aspect-[4/3] md:aspect-auto" />
         </div>
       </div>
 
