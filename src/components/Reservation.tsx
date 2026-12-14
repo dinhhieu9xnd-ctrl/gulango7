@@ -9,7 +9,7 @@ import { SectionHeading } from './Ornament';
 
 interface Props { lang: Lang; onOpenPrivacy: () => void }
 
-const emptyForm = { date: '', time: '', guests: 2, name: '', email: '', phone: '', notes: '', consent: false };
+const emptyForm = { date: '', time: '', guests: 2, big: false, groupCount: '', name: '', email: '', phone: '', notes: '', consent: false };
 
 export function Reservation({ lang, onOpenPrivacy }: Props) {
   const t = UI[lang];
@@ -40,8 +40,14 @@ export function Reservation({ lang, onOpenPrivacy }: Props) {
 
   const pickDate = (d: string) => setForm((p) => ({ ...p, date: d, time: slotsFor(d)[0] ?? '' }));
 
+  const minGroup = BOOKING.maxGuestsOnline + 1;
+  const guestCount = form.big ? Number(form.groupCount) : form.guests;
+
   const validate = () => {
     const e: Record<string, string> = {};
+    if (form.big && !(Number.isInteger(guestCount) && guestCount >= minGroup && guestCount <= BOOKING.maxGuestsGroup)) {
+      e.groupCount = f.errGuests(minGroup, BOOKING.maxGuestsGroup);
+    }
     if (!form.time) e.time = f.errRequired;
     if (!form.name.trim()) e.name = f.errRequired;
     if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) e.email = f.errEmail;
@@ -60,7 +66,7 @@ export function Reservation({ lang, onOpenPrivacy }: Props) {
       const payload = {
         reservationDate: form.date,
         reservationTime: form.time,
-        guests: form.guests,
+        guests: guestCount,
         fullName: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
@@ -76,7 +82,7 @@ export function Reservation({ lang, onOpenPrivacy }: Props) {
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.success) throw new Error(data?.error || 'failed');
-      trackEvent('Lead', { content_name: 'Table reservation', num_guests: form.guests });
+      trackEvent('Lead', { content_name: 'Table reservation', num_guests: guestCount });
       setDone({ id: data.bookingId || '' });
       setForm((p) => ({ ...emptyForm, date: p.date, time: slotsFor(p.date)[0] ?? '' }));
     } catch {
@@ -126,12 +132,27 @@ export function Reservation({ lang, onOpenPrivacy }: Props) {
                 {slots.length === 0 && form.date && <p className="mt-1 text-xs text-paprika">{f.noSlots}</p>}
                 {err('time')}
               </label>
-              <label className={label}>{f.guests}
-                <select className={field} value={form.guests} onChange={(e) => set('guests', Number(e.target.value))}>
-                  {Array.from({ length: BOOKING.maxGuestsOnline }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-                <p className="mt-1 text-xs text-ink/60">{f.bigGroup(BOOKING.maxGuestsOnline)} <a href={`tel:${SITE.phone.raw}`} className="font-semibold text-forest underline">{SITE.phone.display}</a></p>
-              </label>
+              <div>
+                <label className={label}>{f.guests}
+                  <select className={field} value={form.big ? 'big' : String(form.guests)}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      if (v === 'big') set('big', true);
+                      else { set('big', false); set('guests', Number(v)); }
+                    }}>
+                    {Array.from({ length: BOOKING.maxGuestsOnline }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+                    <option value="big">{f.moreGuests(BOOKING.maxGuestsOnline)}</option>
+                  </select>
+                </label>
+                {form.big && (
+                  <label className={`${label} mt-3`}>{f.groupCount}
+                    <input type="number" inputMode="numeric" min={minGroup} max={BOOKING.maxGuestsGroup} className={field}
+                      value={form.groupCount} onChange={(e) => set('groupCount', e.target.value)} placeholder={String(minGroup)} autoFocus />
+                    {err('groupCount')}
+                    <p className="mt-1 text-xs font-normal text-ink/60">{f.bigGroup} <a href={`tel:${SITE.phone.raw}`} className="font-semibold text-forest underline">{SITE.phone.display}</a></p>
+                  </label>
+                )}
+              </div>
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2">

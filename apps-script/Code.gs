@@ -77,7 +77,7 @@ function doPost(e) {
       if (d[k] === undefined || String(d[k]).trim() === '') return json({ success: false, error: 'Missing ' + k });
     }
     const guests = Number(d.guests);
-    if (!(guests >= 1 && guests <= 10)) return json({ success: false, error: 'Invalid guests' });
+    if (!(Number.isInteger(guests) && guests >= 1 && guests <= 100)) return json({ success: false, error: 'Invalid guests' });
 
     const id = 'G7-' + Utilities.formatDate(new Date(), TZ, 'yyMMdd') + '-' + Math.floor(1000 + Math.random() * 9000);
     const lang = d.language === 'hu' ? 'HU' : 'EN';
@@ -106,7 +106,7 @@ function sendTelegram(id, d, guests) {
     '',
     '🆔 ' + id,
     '📅 ' + d.reservationDate + '  🕐 ' + d.reservationTime,
-    '👥 ' + guests + ' khách',
+    '👥 ' + guests + ' khách' + (guests > 10 ? '  ⚠️ NHÓM LỚN – kiểm tra chỗ trước khi xác nhận' : ''),
     '👤 ' + d.fullName,
     '📞 ' + d.phone,
     '✉️ ' + d.email,

@@ -47,7 +47,8 @@ export const BOOKING = {
   slotMinutes: 30,
   minAdvanceMinutes: 60,
   maxAdvanceDays: 3,
-  maxGuestsOnline: 10,
+  maxGuestsOnline: 10, // tới 10 khách: chọn trong danh sách
+  maxGuestsGroup: 100, // trên 10: khách tự nhập số (nhóm lớn, quán xác nhận lại)
   holdTableMinutes: 20,
   timezone: 'Europe/Budapest',
 };
