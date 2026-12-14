@@ -1,5 +1,7 @@
 // Meta Pixel — chỉ tải khi có mã Pixel trong cấu hình VÀ khách bấm đồng ý cookie (GDPR).
+// Lựa chọn cookie dùng chung cho Pixel và thẻ Google (googleTag.ts).
 import { SITE } from '../config/site';
+import { updateGoogleConsent } from './googleTag';
 
 const CONSENT_KEY = 'gulango_cookie_consent';
 export type ConsentValue = 'granted' | 'denied';
@@ -19,6 +21,7 @@ export function getConsent(): ConsentValue | null {
 
 export function setConsent(v: ConsentValue) {
   try { window.localStorage.setItem(CONSENT_KEY, v); } catch { /* ignore */ }
+  updateGoogleConsent(v === 'granted');
   if (v === 'granted') initPixel();
 }
 

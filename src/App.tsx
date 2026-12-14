@@ -14,6 +14,7 @@ import { useReveal } from './lib/reveal';
 import { CookieBanner, MobileBar, PrivacyModal } from './components/Overlays';
 import { applyLanguageToPage, getPreferredLanguage, saveLanguage } from './lib/language';
 import { getConsent, initPixel, pixelEnabled, setConsent } from './lib/metaPixel';
+import { googleTagEnabled, initGoogleTag } from './lib/googleTag';
 
 export default function App({ initialLang = 'en' as Lang }: { initialLang?: Lang }) {
   const [lang, setLangState] = useState<Lang>(initialLang);
@@ -32,12 +33,11 @@ export default function App({ initialLang = 'en' as Lang }: { initialLang?: Lang
     if (preferred !== initialLang) setLang(preferred);
     else applyLanguageToPage(initialLang);
 
-    // Cookie/Pixel chỉ khi đã cấu hình mã Pixel
-    if (pixelEnabled()) {
-      const c = getConsent();
-      if (c === 'granted') initPixel();
-      if (c === null) setShowCookieBanner(true);
-    }
+    // Thanh cookie chỉ hiện khi web có Pixel hoặc thẻ Google
+    const c = getConsent();
+    if (googleTagEnabled()) initGoogleTag(c === 'granted');
+    if (pixelEnabled() && c === 'granted') initPixel();
+    if ((pixelEnabled() || googleTagEnabled()) && c === null) setShowCookieBanner(true);
   }, []);
 
   const chooseCookies = (accepted: boolean) => {

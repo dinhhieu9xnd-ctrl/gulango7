@@ -21,6 +21,8 @@ export function PrivacyModal({ lang, onClose }: { lang: Lang; onClose: () => voi
               <p>Személyes adatait biztonságosan tároljuk, és harmadik félnek nem adjuk át, kivéve ha azt törvényi kötelezettség írja elő.</p>
               <h4 className="pt-2 font-bold text-forest">3. Az Ön jogai</h4>
               <p>Bármikor kérheti személyes adatainak helyesbítését, törlését vagy a kezelésükre vonatkozó tájékoztatást a <strong>{SITE.email}</strong> e-mail címen.</p>
+              <h4 className="pt-2 font-bold text-forest">4. Sütik és hirdetésmérés</h4>
+              <p>A Google Ads segítségével mérjük, hogy hirdetéseink után hányan foglalnak asztalt. Hirdetési sütiket csak az Ön hozzájárulásával használunk; ha elutasítja, a Google csak sütik nélküli, névtelen jelzéseket kap. Döntését bármikor megváltoztathatja az oldal alján a „Süti beállítások” linkre kattintva.</p>
             </>
           ) : (
             <>
@@ -31,6 +33,8 @@ export function PrivacyModal({ lang, onClose }: { lang: Lang; onClose: () => voi
               <p>Your personal information is stored securely and is never shared with third parties, except as required by applicable law.</p>
               <h4 className="pt-2 font-bold text-forest">3. Your rights</h4>
               <p>You may request access to, correction of, or deletion of your personal data at any time by contacting us at <strong>{SITE.email}</strong>.</p>
+              <h4 className="pt-2 font-bold text-forest">4. Cookies & ad measurement</h4>
+              <p>We use Google Ads to measure how many table reservations come from our ads. Advertising cookies are only used with your consent; if you decline, Google receives only anonymous signals without cookies. You can change your choice at any time via “Cookie settings” at the bottom of the page.</p>
             </>
           )}
         </div>
@@ -42,7 +46,7 @@ export function PrivacyModal({ lang, onClose }: { lang: Lang; onClose: () => voi
   );
 }
 
-// Thanh cookie — chỉ hiện khi web có gắn Meta Pixel
+// Thanh cookie — chỉ hiện khi web có gắn Meta Pixel hoặc thẻ Google Ads
 export function CookieBanner({ lang, onChoice }: { lang: Lang; onChoice: (accepted: boolean) => void }) {
   const t = UI[lang];
   return (

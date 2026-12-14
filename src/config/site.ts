@@ -33,6 +33,11 @@ export const SITE = {
   // Meta Pixel: để trống thì web không tải Pixel và không hiện thanh cookie.
   metaPixelId: '',
 
+  // Google Ads (tài khoản May T8): đo "đặt bàn thành công" cho chiến dịch Gulango 7.
+  // Để trống googleAdsId thì web không tải thẻ Google.
+  googleAdsId: 'AW-17399915375',
+  googleAdsBookingLabel: '8OdvCJHbqcwdEO_G9uhA',
+
   // Đặt bàn: dán URL Web App của Google Apps Script (xem apps-script/HUONG-DAN.md).
   // Để trống thì phần đặt bàn hiện nút gọi điện thay cho form.
   reservationEndpoint: 'https://script.google.com/macros/s/AKfycbzuzfkuykVWCOsuU7T7owd_uH4djoi3FeStUFYtJKeZwntjDeBvyLflNbKqF2cbWx-LIQ/exec',

@@ -5,6 +5,7 @@ import { UI } from '../data/i18n';
 import { BOOKING, SITE } from '../config/site';
 import { bookableDates, formatDateLabel, slotsFor } from '../lib/booking';
 import { trackEvent } from '../lib/metaPixel';
+import { trackBookingConversion } from '../lib/googleTag';
 import { SectionHeading } from './Ornament';
 
 interface Props { lang: Lang; onOpenPrivacy: () => void }
@@ -83,6 +84,7 @@ export function Reservation({ lang, onOpenPrivacy }: Props) {
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.success) throw new Error(data?.error || 'failed');
       trackEvent('Lead', { content_name: 'Table reservation', num_guests: guestCount });
+      trackBookingConversion();
       setDone({ id: data.bookingId || '' });
       setForm((p) => ({ ...emptyForm, date: p.date, time: slotsFor(p.date)[0] ?? '' }));
     } catch {

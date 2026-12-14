@@ -3,6 +3,7 @@ import type { Lang } from '../data/menu';
 import { UI } from '../data/i18n';
 import { SITE } from '../config/site';
 import { pixelEnabled } from '../lib/metaPixel';
+import { googleTagEnabled } from '../lib/googleTag';
 
 interface Props { lang: Lang; onOpenPrivacy: () => void; onOpenCookies: () => void }
 
@@ -52,7 +53,7 @@ export function Footer({ lang, onOpenPrivacy, onOpenCookies }: Props) {
           <p>© 2026 Gulango 7. {t.footerRights}</p>
           <div className="flex gap-5">
             <button type="button" onClick={onOpenPrivacy} className={link}>{t.privacyTitle}</button>
-            {pixelEnabled() && <button type="button" onClick={onOpenCookies} className={link}>{t.cookieSettings}</button>}
+            {(pixelEnabled() || googleTagEnabled()) && <button type="button" onClick={onOpenCookies} className={link}>{t.cookieSettings}</button>}
           </div>
         </div>
       </div>
