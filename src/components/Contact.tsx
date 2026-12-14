@@ -35,7 +35,7 @@ export function Contact({ lang }: { lang: Lang }) {
             </div>
           </div>
           <div className="reveal min-h-[300px] overflow-hidden rounded-2xl border-4 border-cream/15 shadow-2xl" style={{ '--d': '150ms' } as React.CSSProperties}>
-            <iframe title="Map" src={SITE.mapsEmbedUrl} className="h-full w-full min-h-[300px]" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+            <iframe title="Map" src={`${SITE.mapsEmbedUrl}&hl=${lang}`} className="h-full w-full min-h-[300px]" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
           </div>
         </div>
       </div>
