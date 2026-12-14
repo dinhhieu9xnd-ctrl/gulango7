@@ -4,6 +4,7 @@
  * - Gửi Telegram cho quán, có nút ✅ Xác nhận / ❌ Từ chối
  * - Gửi email "đã nhận yêu cầu" cho khách; khi quán bấm nút → cập nhật Sheet + gửi email kết quả cho khách
  * - Email báo cho quán (gulangorestaurant@gmail.com) giữ lại làm bản lưu dự phòng
+ * - Sáng hôm sau ngày đặt bàn (đã ✅ xác nhận): gửi 1 email cảm ơn + link đánh giá Google (sendReviewRequests, chạy hằng ngày)
  *
  * Bí mật: TELEGRAM_BOT_TOKEN lưu trong Cài đặt dự án → Thuộc tính tập lệnh (KHÔNG ghi vào code).
  * TELEGRAM_CHAT_ID do hàm setupTelegram() tự tìm và lưu.
@@ -17,8 +18,12 @@ const SPREADSHEET_ID = '1HobJXznmhZEmoi5doCFwUeJ3tN9gJjjlopK-d9dIsD8';
 // URL Web App đang dùng trên website (Telegram gửi nút bấm về đây)
 const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzuzfkuykVWCOsuU7T7owd_uH4djoi3FeStUFYtJKeZwntjDeBvyLflNbKqF2cbWx-LIQ/exec';
 const TZ = 'Europe/Budapest';
-const HEADERS = ['Booking ID', 'Created', 'Date', 'Time', 'Guests', 'Name', 'Email', 'Phone', 'Requests', 'Language', 'Source', 'Status', 'Handled by', 'Handled at'];
-const COL = { id: 1, date: 3, time: 4, guests: 5, name: 6, email: 7, phone: 8, lang: 10, status: 12, by: 13, at: 14 };
+const HEADERS = ['Booking ID', 'Created', 'Date', 'Time', 'Guests', 'Name', 'Email', 'Phone', 'Requests', 'Language', 'Source', 'Status', 'Handled by', 'Handled at', 'Review email'];
+const COL = { id: 1, date: 3, time: 4, guests: 5, name: 6, email: 7, phone: 8, lang: 10, status: 12, by: 13, at: 14, review: 15 };
+// Link mở thẳng ô viết đánh giá Google của Gulango 7 (lấy từ Google Business Profile → Yêu cầu đánh giá)
+const REVIEW_URL = 'https://g.page/r/CUNEmPgeyROZEBM/review';
+const REVIEW_HOUR = 10;         // giờ Budapest gửi email xin đánh giá mỗi sáng
+const REVIEW_DEDUPE_DAYS = 30;  // khách quen: mỗi email tối đa 1 lần / 30 ngày
 
 // ───────────── Cài đặt (chạy tay trong trình biên tập) ─────────────
 
@@ -84,7 +89,7 @@ function doPost(e) {
     getSheet().appendRow([
       id, new Date(), clean(d.reservationDate), clean(d.reservationTime), guests,
       clean(d.fullName), clean(d.email), clean(d.phone), clean(d.specialRequests || ''),
-      lang, clean(d.source || 'Website'), 'Pending', '', '',
+      lang, clean(d.source || 'Website'), 'Pending', '', '', '',
     ]);
 
     try { sendTelegram(id, d, guests); } catch (err) { console.error('Telegram: ' + err); }
@@ -261,6 +266,94 @@ function sendFinalEmail(b, status) {
       : 'Dear ' + b.name + ',\n\nUnfortunately we cannot offer a table for your requested time (' + b.date + ', ' + b.time + ', ' + b.guests + ' guests).\nPlease call us on ' + RESTAURANT_PHONE + ' and we will gladly find another time for you.\n\nBooking reference: ' + b.id + signature();
   }
   MailApp.sendEmail({ to: b.email, subject: subject, body: body, replyTo: RESTAURANT_EMAIL, name: 'Gulango 7' });
+}
+
+// ───────────── Xin đánh giá Google sau bữa ăn ─────────────
+
+// Chạy 1 lần trong trình biên tập: tạo lịch chạy sendReviewRequests mỗi sáng lúc REVIEW_HOUR giờ Budapest
+function setupReviewTrigger() {
+  ScriptApp.getProjectTriggers()
+    .filter((t) => t.getHandlerFunction() === 'sendReviewRequests')
+    .forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('sendReviewRequests').timeBased().everyDays(1).atHour(REVIEW_HOUR).inTimezone(TZ).create();
+  getSheet();
+  console.log('Đã đặt lịch gửi email xin đánh giá mỗi ngày lúc ' + REVIEW_HOUR + ':00 (Budapest).');
+}
+
+// Khách có lượt đặt bàn HÔM QUA đã được ✅ xác nhận → 1 email cảm ơn kèm link đánh giá.
+// Ghi thời điểm gửi vào cột "Review email" để không gửi lại; cùng một email chỉ nhận 1 lần trong REVIEW_DEDUPE_DAYS ngày.
+function sendReviewRequests() {
+  const sheet = getSheet();
+  const last = sheet.getLastRow();
+  if (last < 2) return;
+  const rows = sheet.getRange(2, 1, last - 1, HEADERS.length).getValues();
+  const now = new Date();
+  const yesterday = Utilities.formatDate(new Date(now.getTime() - 86400000), TZ, 'yyyy-MM-dd');
+  const cutoff = now.getTime() - REVIEW_DEDUPE_DAYS * 86400000;
+
+  // Email đã nhận thư xin đánh giá gần đây
+  const recent = new Set();
+  rows.forEach((r) => {
+    const sent = r[COL.review - 1];
+    if (sent instanceof Date && sent.getTime() >= cutoff) recent.add(String(r[COL.email - 1]).trim().toLowerCase());
+  });
+
+  let sentCount = 0;
+  rows.forEach((r, i) => {
+    if (r[COL.status - 1] !== 'Confirmed') return;
+    if (fmt(r[COL.date - 1], TZ, 'yyyy-MM-dd') !== yesterday) return;
+    if (r[COL.review - 1] !== '') return;
+    const email = String(r[COL.email - 1]).trim();
+    const cell = sheet.getRange(i + 2, COL.review);
+    if (recent.has(email.toLowerCase())) { cell.setValue('skipped (sent < ' + REVIEW_DEDUPE_DAYS + 'd)'); return; }
+    try {
+      sendReviewEmail({ name: r[COL.name - 1], email: email, hu: r[COL.lang - 1] === 'HU' });
+      cell.setValue(new Date());
+      recent.add(email.toLowerCase());
+      sentCount++;
+    } catch (err) {
+      cell.setValue('error: ' + String(err).slice(0, 80));
+    }
+  });
+  console.log('Đã gửi ' + sentCount + ' email xin đánh giá cho ngày ' + yesterday);
+}
+
+function sendReviewEmail(b) {
+  const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const t = b.hu ? {
+    subject: 'Köszönjük, hogy a Gulango 7-et választotta',
+    hello: 'Kedves ' + b.name + '!',
+    p1: 'Köszönjük, hogy tegnap nálunk járt. Decemberben nyitottunk, és minden értékelés segít, hogy mások is ránk találjanak.',
+    p2: 'Ha van egy perce, örülnénk, ha megírná a Google-ön, milyen volt:',
+    button: 'Értékelés írása',
+    p3: 'Ha valami nem volt rendben, egyszerűen válaszoljon erre az e-mailre – közvetlenül hozzánk érkezik.',
+    note: 'Ez egy egyszeri üzenet a látogatásával kapcsolatban.',
+    bye: 'Köszönjük, és reméljük, hamarosan újra látjuk!',
+  } : {
+    subject: 'Thank you for choosing Gulango 7',
+    hello: 'Dear ' + b.name + ',',
+    p1: 'Thank you for joining us yesterday. We opened in December, and every review helps other guests find us.',
+    p2: 'If you have a minute, we would love to hear how it was on Google:',
+    button: 'Write a review',
+    p3: 'If anything wasn’t right, simply reply to this email – it comes straight to us.',
+    note: 'This is a one-time message about your visit.',
+    bye: 'Thank you, and we hope to see you again soon!',
+  };
+  const body = [t.hello, '', t.p1, '', t.p2, REVIEW_URL, '', t.p3, '', t.bye].join('\n') + signature() + '\n\n' + t.note;
+  const htmlBody =
+    '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#2A1912;max-width:520px">' +
+    '<p>' + esc(t.hello) + '</p><p>' + esc(t.p1) + '</p><p>' + esc(t.p2) + '</p>' +
+    '<p style="margin:22px 0"><a href="' + REVIEW_URL + '" style="background:#9A2B22;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:bold;display:inline-block">' + esc(t.button) + '</a></p>' +
+    '<p>' + esc(t.p3) + '</p><p>' + esc(t.bye) + '</p>' +
+    '<p style="color:#5B3320">Gulango 7 – Gulyásleves &amp; Lángos<br>Rumbach Sebestyén u. 7, 1075 Budapest<br>' + esc(RESTAURANT_PHONE) + '</p>' +
+    '<p style="font-size:12px;color:#6b5a52">' + esc(t.note) + '</p></div>';
+  MailApp.sendEmail({ to: b.email, subject: t.subject, body: body, htmlBody: htmlBody, replyTo: RESTAURANT_EMAIL, name: 'Gulango 7' });
+}
+
+// Gửi thử 1 email xin đánh giá tới email của quán để xem trước (chạy tay)
+function testReviewEmail() {
+  sendReviewEmail({ name: 'Gulango 7 (test)', email: RESTAURANT_EMAIL, hu: false });
+  sendReviewEmail({ name: 'Gulango 7 (teszt)', email: RESTAURANT_EMAIL, hu: true });
 }
 
 // ───────────── Tiện ích ─────────────

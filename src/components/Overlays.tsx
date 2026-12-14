@@ -16,7 +16,7 @@ export function PrivacyModal({ lang, onClose }: { lang: Lang; onClose: () => voi
             <>
               <p><strong>Gulango 7</strong> ({SITE.address.full}) tiszteletben tartja látogatói és vendégei személyes adatainak védelmét.</p>
               <h4 className="pt-2 font-bold text-forest">1. Az adatkezelés célja</h4>
-              <p>Az online asztalfoglalási űrlapon megadott adatokat (név, e-mail, telefonszám, foglalási adatok) kizárólag az asztalfoglalási kérelmek feldolgozására, kapcsolatfelvételre és a visszajelzés elküldésére használjuk fel.</p>
+              <p>Az online asztalfoglalási űrlapon megadott adatokat (név, e-mail, telefonszám, foglalási adatok) kizárólag az asztalfoglalási kérelmek feldolgozására, kapcsolatfelvételre és a visszajelzés elküldésére használjuk fel. A látogatás utáni napon egyszer küldhetünk egy rövid e-mailt, amelyben véleményét kérjük; erre nem kell válaszolnia.</p>
               <h4 className="pt-2 font-bold text-forest">2. Az adatok tárolása és biztonsága</h4>
               <p>Személyes adatait biztonságosan tároljuk, és harmadik félnek nem adjuk át, kivéve ha azt törvényi kötelezettség írja elő.</p>
               <h4 className="pt-2 font-bold text-forest">3. Az Ön jogai</h4>
@@ -26,7 +26,7 @@ export function PrivacyModal({ lang, onClose }: { lang: Lang; onClose: () => voi
             <>
               <p><strong>Gulango 7</strong> ({SITE.address.full}) respects the privacy of our visitors and guests.</p>
               <h4 className="pt-2 font-bold text-forest">1. Purpose of data collection</h4>
-              <p>The information provided in our online reservation form (name, email, phone number, booking details) is used solely to process reservation requests, manage seating and communicate booking status with you.</p>
+              <p>The information provided in our online reservation form (name, email, phone number, booking details) is used solely to process reservation requests, manage seating and communicate booking status with you. The day after your visit we may send you one short email asking for your feedback; you don’t need to reply to it.</p>
               <h4 className="pt-2 font-bold text-forest">2. Data storage & security</h4>
               <p>Your personal information is stored securely and is never shared with third parties, except as required by applicable law.</p>
               <h4 className="pt-2 font-bold text-forest">3. Your rights</h4>
