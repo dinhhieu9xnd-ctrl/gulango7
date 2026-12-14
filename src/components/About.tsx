@@ -3,11 +3,11 @@ import { UI } from '../data/i18n';
 
 const ALT: Record<Lang, { interior: string; facade: string }> = {
   en: {
-    interior: 'Dining room at Gulango 7 with red walls and Hungarian folk plates',
+    interior: 'Dining room and bar at Gulango 7 with red walls, warm wood and a glowing ceiling',
     facade: 'Gulango 7 entrance on Rumbach Sebestyén Street in the evening',
   },
   hu: {
-    interior: 'A Gulango 7 étterme piros falakkal és magyar népi tányérokkal',
+    interior: 'A Gulango 7 étterme és bárpultja piros falakkal, meleg fával és világító mennyezettel',
     facade: 'A Gulango 7 bejárata a Rumbach Sebestyén utcában este',
   },
 };
@@ -18,7 +18,7 @@ export function About({ lang }: { lang: Lang }) {
     <section id="about" className="ceiling-glow py-16 sm:py-24 text-cream">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 grid gap-12 md:grid-cols-[1.05fr_1fr] md:items-center">
         <div className="relative pb-16 sm:pb-20">
-          <img src="/images/interior.webp" alt={ALT[lang].interior} width={1104} height={816} loading="lazy" className="w-[88%] rounded-lg object-cover shadow-2xl" />
+          <img src="/images/interior.webp" alt={ALT[lang].interior} width={850} height={628} loading="lazy" className="w-[88%] rounded-lg object-cover shadow-2xl" />
           <img src="/images/facade.webp" alt={ALT[lang].facade} width={1200} height={656} loading="lazy" className="absolute bottom-0 right-0 w-[58%] rounded-lg border-[6px] border-walnut object-cover shadow-2xl" />
         </div>
         <div>
