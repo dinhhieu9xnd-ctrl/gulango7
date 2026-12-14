@@ -1,30 +1,64 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;0,800;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap');
 @import "tailwindcss";
 
-/* Màu lấy theo logo và menu in: đỏ paprika, xanh lá đậm, nền kem giấy, vàng ánh kim */
+/*
+  Màu lấy từ chính không gian quán: trần gỗ óc chó + dải đèn vàng hổ phách,
+  tường đỏ treo đĩa dân gian, lớp ốp gỗ chân tường, xanh lá của logo.
+*/
 @theme {
-  --color-paprika: #8E1B1B;
-  --color-paprika-dark: #6E1212;
-  --color-forest: #1E4D2B;
-  --color-forest-dark: #153A20;
-  --color-cream: #F7EFE2;
-  --color-parchment: #EFE3CE;
-  --color-gold: #C49A4A;
-  --color-ink: #2A1B14;
-  --font-display: 'Playfair Display', Georgia, serif;
-  --font-sans: 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
+  --color-walnut: #2A1912;
+  --color-walnut-2: #3B2419;
+  --color-wood: #5B3320;
+  --color-paprika: #9A2B22;
+  --color-paprika-dark: #7A1F18;
+  --color-forest: #2E5A3A;
+  --color-forest-dark: #23452C;
+  --color-cream: #F3E5CC;
+  --color-parchment: #EAD7B5;
+  --color-paper: #FBF4E6;
+  --color-gold: #E7A64C;
+  --color-ink: #2A1912;
+  --font-display: 'Alegreya', Georgia, serif;
+  --font-sans: 'Alegreya Sans', 'Helvetica Neue', Arial, sans-serif;
 }
 
 @layer base {
   html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
-  body { background: var(--color-cream); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  body { background: var(--color-cream); color: var(--color-ink); font-family: var(--font-sans); font-size: 1.0625rem; -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { font-family: var(--font-display); }
+  :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 }
 
-/* Viền hoa văn nhẹ kiểu dân gian Hungary, dùng cho nền khối */
-.folk-bg {
-  background-color: var(--color-cream);
-  background-image:
-    radial-gradient(circle at 1px 1px, rgba(142, 27, 27, 0.07) 1px, transparent 0);
-  background-size: 22px 22px;
+/* Nền kem phẳng cho các khối sáng (giữ tên lớp cũ để không phải sửa form đặt bàn) */
+.folk-bg { background-color: var(--color-cream); }
+
+/* Ánh đèn hắt từ trần gỗ xuống, như dải LED vàng trong quán */
+.ceiling-glow {
+  background:
+    radial-gradient(120% 70% at 50% -20%, rgba(231, 166, 76, 0.32), transparent 60%),
+    var(--color-walnut);
 }
+
+/* Bức tường đĩa: tường đỏ phía trên, dải đèn hổ phách, ốp gỗ chân tường phía dưới */
+.plate-wall {
+  background:
+    linear-gradient(to bottom, transparent calc(100% - 7.5rem), var(--color-gold) calc(100% - 7.5rem), var(--color-gold) calc(100% - 7.25rem), transparent calc(100% - 7.25rem)),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 5.5rem) bottom / 100% 7.25rem no-repeat,
+    linear-gradient(to bottom, var(--color-paprika) calc(100% - 7.5rem), var(--color-wood) calc(100% - 7.5rem));
+}
+
+/* Đĩa treo tường: viền sứ kem + bóng đổ nhẹ lên tường */
+.plate {
+  border-radius: 9999px;
+  box-shadow: 0 0 0 10px var(--color-paper), 0 0 0 12px rgba(42, 25, 18, 0.18), 0 18px 30px -12px rgba(42, 25, 18, 0.55);
+}
+
+/* Khung vòm như các cửa vòm mặt tiền phố Rumbach */
+.arch { border-radius: 999px 999px 1.25rem 1.25rem; }
+
+/* Dòng chấm nối tên món và giá, như thực đơn in */
+.leader { flex: 1; border-bottom: 2px dotted rgba(42, 25, 18, 0.25); margin: 0 0.5rem 0.35rem; min-width: 1rem; }

@@ -10,13 +10,13 @@ export function MenuSection({ lang }: { lang: Lang }) {
   const [active, setActive] = useState(MENU[0].id);
 
   return (
-    <section id="menu" className="folk-bg py-16 sm:py-20">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+    <section id="menu" className="bg-cream py-16 sm:py-24">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6">
         <SectionHeading eyebrow={t.menuEyebrow} title={t.menuTitle} />
 
         {/* Thanh chọn nhóm món */}
-        <div className="-mx-4 px-4 overflow-x-auto pb-2">
-          <div className="flex gap-2 w-max mx-auto" role="tablist">
+        <div className="-mx-4 px-4 overflow-x-auto">
+          <div className="flex gap-1 w-max mx-auto border-b border-ink/15" role="tablist">
             {MENU.map((c) => (
               <button
                 key={c.id}
@@ -24,8 +24,8 @@ export function MenuSection({ lang }: { lang: Lang }) {
                 role="tab"
                 aria-selected={active === c.id}
                 onClick={() => setActive(c.id)}
-                className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold transition-colors ${
-                  active === c.id ? 'bg-paprika text-cream' : 'bg-parchment text-forest hover:bg-paprika/10'
+                className={`-mb-px whitespace-nowrap border-b-[3px] px-3.5 py-2.5 font-display text-lg font-bold transition-colors ${
+                  active === c.id ? 'border-paprika text-paprika' : 'border-transparent text-ink/55 hover:text-ink'
                 }`}
               >
                 {c.title[lang]}
@@ -36,27 +36,33 @@ export function MenuSection({ lang }: { lang: Lang }) {
 
         {/* Mọi nhóm món đều nằm sẵn trong HTML (tốt cho Google); chỉ ẩn/hiện bằng CSS */}
         {MENU.map((c) => (
-          <div key={c.id} role="tabpanel" hidden={active !== c.id} className="mt-8 rounded-2xl bg-cream/90 border border-paprika/15 shadow-sm p-5 sm:p-8">
-            <h3 className="text-2xl font-bold text-forest">{c.title[lang]}</h3>
+          <div
+            key={c.id}
+            role="tabpanel"
+            hidden={active !== c.id}
+            className="mt-8 rounded-sm bg-paper p-6 sm:p-10 outline outline-1 outline-paprika/30 outline-offset-[-10px] shadow-[0_24px_40px_-28px_rgba(42,25,18,0.45)]"
+          >
+            <h3 className="text-center text-3xl font-extrabold text-paprika">{c.title[lang]}</h3>
             {c.groups.map((g, gi) => (
-              <div key={gi} className="mt-6">
-                {g.title && <h4 className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-paprika">{g.title[lang]}</h4>}
-                <ul className="divide-y divide-ink/10">
+              <div key={gi} className="mt-7">
+                {g.title && <h4 className="mb-1 font-display text-xl font-bold italic text-forest">{g.title[lang]}</h4>}
+                <ul>
                   {g.items.map((i) => (
-                    <li key={i.id} className="py-4 flex gap-4 justify-between">
-                      <div className="min-w-0">
+                    <li key={i.id} className="py-3.5">
+                      <div className="flex items-end">
                         <p className="font-bold text-ink">
                           {i.name[lang]}
-                          {i.portion && <span className="ml-2 text-sm font-normal text-ink/60">{i.portion}</span>}
+                          {i.portion && <span className="ml-2 text-sm font-normal text-ink/55">{i.portion}</span>}
                         </p>
-                        {i.desc && <p className="mt-1 text-sm text-ink/70">{i.desc[lang]}</p>}
-                        {i.allergens && i.allergens.length > 0 && (
-                          <p className="mt-1 text-xs text-ink/50">
-                            {t.allergensTitle}: {i.allergens.map((a) => `${a} ${ALLERGENS[a][lang]}`).join(', ')}
-                          </p>
-                        )}
+                        <span className="leader" aria-hidden="true" />
+                        <p className="shrink-0 text-right font-bold text-paprika whitespace-nowrap">{formatPrice(i.price, lang)}</p>
                       </div>
-                      <p className="shrink-0 text-right font-bold text-paprika whitespace-nowrap">{formatPrice(i.price, lang)}</p>
+                      {i.desc && <p className="mt-1 max-w-[60ch] text-[0.95rem] text-ink/70">{i.desc[lang]}</p>}
+                      {i.allergens && i.allergens.length > 0 && (
+                        <p className="mt-1 text-xs text-ink/50">
+                          {t.allergensTitle}: {i.allergens.map((a) => `${a} ${ALLERGENS[a][lang]}`).join(', ')}
+                        </p>
+                      )}
                     </li>
                   ))}
                 </ul>
