@@ -32,7 +32,7 @@ export function Footer({ lang, onOpenPrivacy, onOpenCookies }: Props) {
 
         <div>
           <p className="font-display text-lg font-bold text-cream">{t.hours}</p>
-          <p className="mt-3 flex gap-2.5"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold" /><span>{t.daily}: {SITE.hours.opens}–{SITE.hours.closes}<br /><span className="text-cream/60">{t.kitchenUntil(SITE.hours.kitchenLast)}</span></span></p>
+          <p className="mt-3 flex gap-2.5"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold" /><span>{t.daily}: {SITE.hours.opens}–{SITE.hours.closes}<br /><span className="text-cream/75">{t.kitchenUntil(SITE.hours.kitchenLast)}</span></span></p>
         </div>
 
         <div>
@@ -49,7 +49,7 @@ export function Footer({ lang, onOpenPrivacy, onOpenCookies }: Props) {
       </div>
 
       <div className="border-t border-cream/10">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-cream/50">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-cream/70">
           <p>© 2026 Gulango 7. {t.footerRights}</p>
           <div className="flex gap-5">
             <button type="button" onClick={onOpenPrivacy} className={link}>{t.privacyTitle}</button>

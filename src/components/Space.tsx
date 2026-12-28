@@ -45,7 +45,7 @@ export function Space({ lang }: { lang: Lang }) {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="reveal mx-auto max-w-2xl text-center">
           <h2 className="text-4xl sm:text-5xl font-extrabold text-cream">{t.spaceTitle}</h2>
-          <p className="mt-4 text-lg text-cream/75">{t.spaceText}</p>
+          <p className="mt-4 text-lg text-cream/85">{t.spaceText}</p>
         </div>
 
         <div className="mt-12 grid gap-3 sm:gap-4 grid-cols-2 md:grid-cols-4 md:grid-rows-2 md:h-[34rem]">
@@ -61,7 +61,7 @@ export function Space({ lang }: { lang: Lang }) {
         <div className="modal-bg fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-4" role="dialog" aria-modal="true" aria-label={t.space[cur.key]} onClick={close}>
           <button type="button" onClick={close} autoFocus aria-label={t.close} className="absolute right-4 top-4 rounded-full bg-cream/10 p-2.5 text-cream hover:bg-cream/20"><X size={22} /></button>
           <img key={cur.src} src={cur.src} alt={t.space[cur.key]} className="modal-card max-h-[78vh] max-w-full rounded-lg object-contain shadow-2xl" onClick={(e) => e.stopPropagation()} />
-          <p className="mt-4 font-display text-xl text-cream">{t.space[cur.key]} <span className="ml-2 text-sm text-cream/50">{idx! + 1} / {PHOTOS.length}</span></p>
+          <p className="mt-4 font-display text-xl text-cream">{t.space[cur.key]} <span className="ml-2 text-sm text-cream/70">{idx! + 1} / {PHOTOS.length}</span></p>
           <button type="button" onClick={(e) => { e.stopPropagation(); step(-1); }} aria-label={t.prevPhoto} className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 rounded-full bg-cream/10 p-3 text-cream hover:bg-cream/20"><ChevronLeft size={26} /></button>
           <button type="button" onClick={(e) => { e.stopPropagation(); step(1); }} aria-label={t.nextPhoto} className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 rounded-full bg-cream/10 p-3 text-cream hover:bg-cream/20"><ChevronRight size={26} /></button>
         </div>

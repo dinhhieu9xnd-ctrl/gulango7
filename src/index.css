@@ -17,6 +17,7 @@
   --color-parchment: #EAD7B5;
   --color-paper: #FBF4E6;
   --color-gold: #E7A64C;
+  --color-gold-light: #F2C27A; /* chữ vàng trên nền đỏ/xanh: đủ tương phản */
   --color-ink: #2A1912;
   --font-display: 'Alegreya', Georgia, serif;
   --font-sans: 'Alegreya Sans', 'Helvetica Neue', Arial, sans-serif;
@@ -108,3 +109,7 @@
 .nav-link { position: relative; }
 .nav-link::after { content: ''; position: absolute; left: 50%; right: 50%; bottom: -6px; height: 2px; background: var(--color-gold); transition: left 0.3s ease, right 0.3s ease; }
 .nav-link:hover::after, .nav-link[aria-current='true']::after { left: 0; right: 0; }
+
+/* Chữ không rơi lẻ 1 từ xuống dòng cuối; tiêu đề ngắt dòng cân đối */
+p, li, dd, blockquote { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }

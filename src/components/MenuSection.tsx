@@ -32,7 +32,7 @@ export function MenuSection({ lang }: { lang: Lang }) {
                 aria-selected={active === c.id}
                 onClick={() => setActive(c.id)}
                 className={`-mb-px whitespace-nowrap border-b-[3px] px-3.5 py-2.5 font-display text-lg font-bold transition-[color,border-color] duration-300 ${
-                  active === c.id ? 'border-paprika text-paprika' : 'border-transparent text-ink/55 hover:text-ink'
+                  active === c.id ? 'border-paprika text-paprika' : 'border-transparent text-ink/65 hover:text-ink'
                 }`}
               >
                 {c.title[lang]}
@@ -59,7 +59,7 @@ export function MenuSection({ lang }: { lang: Lang }) {
                       <div className="flex items-end">
                         <p className="font-bold text-ink">
                           {i.name[lang]}
-                          {i.portion && <span className="ml-2 text-sm font-normal text-ink/55">{i.portion}</span>}
+                          {i.portion && <span className="ml-2 text-sm font-normal text-ink/65">{i.portion}</span>}
                           {i.signature && <span className="ml-2 inline-block -translate-y-px rounded-full bg-paprika/10 px-2 py-0.5 align-middle font-display text-xs italic font-bold text-paprika">{t.houseFav}</span>}
                         </p>
                         <span className="leader" aria-hidden="true" />
@@ -67,7 +67,7 @@ export function MenuSection({ lang }: { lang: Lang }) {
                       </div>
                       {i.desc && <p className="mt-1 max-w-[60ch] text-[0.95rem] text-ink/70">{i.desc[lang]}</p>}
                       {i.allergens && i.allergens.length > 0 && (
-                        <p className="mt-1 text-xs text-ink/50">
+                        <p className="mt-1 text-xs text-ink/65">
                           {t.allergensTitle}: {i.allergens.map((a) => `${a} ${ALLERGENS[a][lang]}`).join(', ')}
                         </p>
                       )}
@@ -80,7 +80,7 @@ export function MenuSection({ lang }: { lang: Lang }) {
         ))}
 
         <p className="mt-6 text-center text-sm text-ink/70">{t.menuNote(SITE.serviceChargePercent)}</p>
-        <p className="mt-1 text-center text-xs text-ink/55">{t.allergenNote}</p>
+        <p className="mt-1 text-center text-xs text-ink/65">{t.allergenNote}</p>
       </div>
     </section>
   );

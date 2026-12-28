@@ -18,7 +18,7 @@ export function Hero({ lang }: { lang: Lang }) {
           <h1 style={{ '--d': '80ms' } as React.CSSProperties} className="hero-rise text-[2.6rem] sm:text-6xl lg:text-[4.25rem] font-extrabold leading-[1.02] tracking-[-0.01em] text-cream">
             {t.heroTitle}
           </h1>
-          <p style={{ '--d': '220ms' } as React.CSSProperties} className="hero-rise mt-6 max-w-lg text-lg sm:text-xl leading-relaxed text-cream/75">{t.heroText}</p>
+          <p style={{ '--d': '220ms' } as React.CSSProperties} className="hero-rise mt-6 max-w-lg text-lg sm:text-xl leading-relaxed text-cream/85">{t.heroText}</p>
 
           <div style={{ '--d': '360ms' } as React.CSSProperties} className="hero-rise mt-8 flex flex-wrap gap-3">
             <a href="#reserve" className="btn-lift rounded-full bg-gold px-7 py-3 font-bold text-walnut hover:bg-cream">{t.reserveCta}</a>
@@ -39,7 +39,7 @@ export function Hero({ lang }: { lang: Lang }) {
               <div>
                 <dt className="sr-only">{t.hours}</dt>
                 <dd className="font-medium text-cream">{t.openDaily} {SITE.hours.opens}–{SITE.hours.closes}</dd>
-                <dd className="text-cream/65">{t.kitchenUntil(SITE.hours.kitchenLast)}</dd>
+                <dd className="text-cream/80">{t.kitchenUntil(SITE.hours.kitchenLast)}</dd>
               </div>
             </div>
           </dl>

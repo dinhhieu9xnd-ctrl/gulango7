@@ -94,7 +94,7 @@ export function Reservation({ lang, onOpenPrivacy }: Props) {
     }
   };
 
-  const field = 'mt-1 w-full rounded-lg border border-ink/20 bg-white px-3 py-2.5 text-ink focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20';
+  const field = 'mt-1 w-full rounded-lg border border-ink/20 bg-white px-3 py-2.5 text-ink focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20 placeholder:text-ink/65';
   const label = 'block text-sm font-semibold text-ink/80';
   const err = (k: string) => errors[k] && <p className="mt-1 text-xs text-paprika">{errors[k]}</p>;
 
@@ -151,7 +151,7 @@ export function Reservation({ lang, onOpenPrivacy }: Props) {
                     <input type="number" inputMode="numeric" min={minGroup} max={BOOKING.maxGuestsGroup} className={field}
                       value={form.groupCount} onChange={(e) => set('groupCount', e.target.value)} placeholder={String(minGroup)} autoFocus />
                     {err('groupCount')}
-                    <p className="mt-1 text-xs font-normal text-ink/60">{f.bigGroup} <a href={`tel:${SITE.phone.raw}`} className="font-semibold text-forest underline">{SITE.phone.display}</a></p>
+                    <p className="mt-1 text-xs font-normal text-ink/70">{f.bigGroup} <a href={`tel:${SITE.phone.raw}`} className="font-semibold text-forest underline">{SITE.phone.display}</a></p>
                   </label>
                 )}
               </div>

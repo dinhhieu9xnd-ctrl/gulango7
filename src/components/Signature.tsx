@@ -40,7 +40,7 @@ export function Signature({ lang }: { lang: Lang }) {
               >
                 <img src={p.img} alt={p.item.name[lang]} width={640} height={640} loading="lazy" className="plate block aspect-square w-full object-cover" />
                 <span className="mt-6 block font-display text-lg font-bold leading-snug text-cream group-hover:text-gold transition-colors">{p.item.name[lang]}</span>
-                <span className="mt-1 block font-bold text-gold">{formatPrice(p.item.price, lang)}</span>
+                <span className="mt-1 block font-bold text-gold-light">{formatPrice(p.item.price, lang)}</span>
                 <span className="plate-tag mt-2 inline-block rounded-full border border-cream/35 px-3 py-0.5 text-xs font-bold text-cream/90">{t.viewDish}</span>
               </button>
             </li>

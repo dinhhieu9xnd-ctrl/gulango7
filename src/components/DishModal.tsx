@@ -22,7 +22,7 @@ export function DishModal({ lang, item, img, tab, onClose }: Props) {
         <div className="flex flex-col p-6 sm:p-8">
           {item.signature && <p className="font-display italic text-paprika">{t.houseFav}</p>}
           <h3 className="mt-1 text-3xl font-extrabold leading-tight text-ink">{item.name[lang]}</h3>
-          <p className="mt-1 font-display text-lg italic text-ink/55">{item.name[lang === 'en' ? 'hu' : 'en']}</p>
+          <p className="mt-1 font-display text-lg italic text-ink/65">{item.name[lang === 'en' ? 'hu' : 'en']}</p>
           {item.desc && <p className="mt-4 text-lg leading-relaxed text-ink/80">{item.desc[lang]}</p>}
           <dl className="mt-5 space-y-1.5 text-sm text-ink/70">
             {item.portion && <div className="flex gap-2"><dt className="font-bold text-ink">{t.portion}:</dt><dd>{item.portion}</dd></div>}
