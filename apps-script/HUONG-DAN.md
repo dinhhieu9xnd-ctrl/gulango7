@@ -37,3 +37,12 @@ Khi có khách đặt: nhóm nhận tin có nút ✅/❌ → bấm → Sheet c�
 - Xem trước email: chạy `testReviewEmail` (gửi 2 email mẫu EN + HU tới gulangorestaurant@gmail.com).
 - Tắt: Apps Script → Trình kích hoạt (biểu tượng đồng hồ) → xoá trigger `sendReviewRequests`.
 - Đã chạy `setupReviewTrigger` và triển khai phiên bản 5 ngày 14/12/2026.
+
+## Nối vào trang quản trị chung (quantri-hieu.vercel.app) — thêm 30/12/2026
+
+Để trang quản trị đọc được danh sách đặt bàn của Gulango 7 (chỉ đọc, không sửa Sheet):
+
+1. Mở dự án Apps Script của Gulango 7 (tài khoản gulangorestaurant@gmail.com) → bấm **+** cạnh "Tệp" → **Tập lệnh** → đặt tên `QuanTri` → dán toàn bộ nội dung file `QuanTri.gs` → **Lưu**.
+2. ⚙️ **Cài đặt dự án → Thuộc tính tập lệnh → Thêm thuộc tính**: tên `QUANTRI_KEY`, giá trị **giống hệt** `QUANTRI_KEY` đang dùng cho Mây/Gạo (lấy trong Thuộc tính tập lệnh của Mây hoặc Gạo, hoặc Vercel → dự án quantri → Settings → Environment Variables).
+3. **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản: Phiên bản mới → Triển khai** (URL giữ nguyên, Telegram và form đặt bàn không bị ảnh hưởng).
+4. Mở trang quản trị → Đặt bàn → chọn Gulango 7. Nếu báo "Sai khóa QUANTRI_KEY" thì kiểm tra lại bước 2; nếu báo "chưa triển khai" thì làm lại bước 3.

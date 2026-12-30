@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Mail, Phone } from 'lucide-react';
 import type { Lang } from '../data/menu';
 import { UI } from '../data/i18n';
@@ -6,6 +6,7 @@ import { BOOKING, SITE } from '../config/site';
 import { bookableDates, formatDateLabel, slotsFor } from '../lib/booking';
 import { trackEvent } from '../lib/metaPixel';
 import { trackBookingConversion } from '../lib/googleTag';
+import { track, isBlocked } from '../lib/quantri';
 import { SectionHeading } from './Ornament';
 
 interface Props { lang: Lang; onOpenPrivacy: () => void }
@@ -58,10 +59,15 @@ export function Reservation({ lang, onOpenPrivacy }: Props) {
     return Object.keys(e).length === 0;
   };
 
+  // Đếm "mở form đặt bàn" lần đầu khách chạm vào form (gửi về trang quản trị chung)
+  const opened = useRef(false);
+  const trackOpen = () => { if (!opened.current) { opened.current = true; track('booking_open', { source: 'inline' }); } };
+
   const submit = async (ev: React.FormEvent) => {
     ev.preventDefault();
     setServerError('');
     if (!validate()) return;
+    if (isBlocked()) { setServerError(f.errServer); return; }
     setSending(true);
     try {
       const payload = {
@@ -85,6 +91,7 @@ export function Reservation({ lang, onOpenPrivacy }: Props) {
       if (!res.ok || !data?.success) throw new Error(data?.error || 'failed');
       trackEvent('Lead', { content_name: 'Table reservation', num_guests: guestCount });
       trackBookingConversion();
+      track('booking_submit', { guests: guestCount });
       setDone({ id: data.bookingId || '' });
       setForm((p) => ({ ...emptyForm, date: p.date, time: slotsFor(p.date)[0] ?? '' }));
     } catch {
@@ -113,7 +120,7 @@ export function Reservation({ lang, onOpenPrivacy }: Props) {
             </div>
           </div>
         ) : (
-          <form onSubmit={submit} noValidate className="reveal rounded-2xl bg-paper border border-paprika/20 p-5 sm:p-8 shadow-[0_30px_50px_-30px_rgba(42,25,18,0.55)] space-y-5">
+          <form onSubmit={submit} onFocus={trackOpen} noValidate className="reveal rounded-2xl bg-paper border border-paprika/20 p-5 sm:p-8 shadow-[0_30px_50px_-30px_rgba(42,25,18,0.55)] space-y-5">
             <div>
               <span className={label}>{f.date}</span>
               <div className="mt-2 flex flex-wrap gap-2">

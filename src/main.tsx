@@ -3,6 +3,9 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App';
 import './index.css';
 import { languageFromPath } from './lib/language';
+import { initQuantri } from './lib/quantri';
+
+initQuantri();
 
 const rootEl = document.getElementById('root')!;
 const app = (
