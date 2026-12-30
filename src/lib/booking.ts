@@ -20,11 +20,22 @@ export function bookableDates(now = new Date()): string[] {
   return out;
 }
 
+// ── Lịch nghỉ lễ (giờ Budapest) ──
+// Ngày nghỉ vẫn hiện trên form nhưng không nhận đặt; khách chọn vào sẽ thấy lời báo lịch sự.
+export const CLOSED_DAYS: string[] = ['2027-01-01'];
+// Dải thông báo trên form hiện tới hết ngày này
+export const HOLIDAY_NOTICE_UNTIL = '2027-01-01';
+export const isClosedDay = (date: string) => CLOSED_DAYS.includes(date);
+export function showHolidayNotice(now = new Date()): boolean {
+  return budapestParts(now).date <= HOLIDAY_NOTICE_UNTIL;
+}
+
 const toMin = (s: string) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const toStr = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
 // Các khung giờ trong ngày; hôm nay phải cách hiện tại ít nhất minAdvanceMinutes
 export function slotsFor(date: string, now = new Date()): string[] {
+  if (isClosedDay(date)) return [];
   const all: string[] = [];
   for (let m = toMin(BOOKING.slotStart); m <= toMin(BOOKING.slotEnd); m += BOOKING.slotMinutes) all.push(toStr(m));
   const cur = budapestParts(now);

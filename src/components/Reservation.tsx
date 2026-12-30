@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, Mail, Phone } from 'lucide-react';
+import { CalendarX2, CheckCircle2, Mail, Phone } from 'lucide-react';
 import type { Lang } from '../data/menu';
 import { UI } from '../data/i18n';
 import { BOOKING, SITE } from '../config/site';
-import { bookableDates, formatDateLabel, slotsFor } from '../lib/booking';
+import { bookableDates, formatDateLabel, slotsFor, isClosedDay, showHolidayNotice } from '../lib/booking';
 import { trackEvent } from '../lib/metaPixel';
 import { trackBookingConversion } from '../lib/googleTag';
 import { track, isBlocked } from '../lib/quantri';
@@ -25,10 +25,12 @@ export function Reservation({ lang, onOpenPrivacy }: Props) {
   const [sending, setSending] = useState(false);
   const [serverError, setServerError] = useState('');
   const [done, setDone] = useState<{ id: string } | null>(null);
+  const [holiday, setHoliday] = useState(false);
 
   useEffect(() => {
     const d = bookableDates();
     setDates(d);
+    setHoliday(showHolidayNotice());
     const first = d.find((x) => slotsFor(x).length > 0) ?? d[0];
     setForm((p) => ({ ...p, date: first, time: slotsFor(first)[0] ?? '' }));
   }, []);
@@ -45,8 +47,11 @@ export function Reservation({ lang, onOpenPrivacy }: Props) {
   const minGroup = BOOKING.maxGuestsOnline + 1;
   const guestCount = form.big ? Number(form.groupCount) : form.guests;
 
+  const closed = !!form.date && isClosedDay(form.date);
+
   const validate = () => {
     const e: Record<string, string> = {};
+    if (closed) return false;
     if (form.big && !(Number.isInteger(guestCount) && guestCount >= minGroup && guestCount <= BOOKING.maxGuestsGroup)) {
       e.groupCount = f.errGuests(minGroup, BOOKING.maxGuestsGroup);
     }
@@ -121,18 +126,31 @@ export function Reservation({ lang, onOpenPrivacy }: Props) {
           </div>
         ) : (
           <form onSubmit={submit} onFocus={trackOpen} noValidate className="reveal rounded-2xl bg-paper border border-paprika/20 p-5 sm:p-8 shadow-[0_30px_50px_-30px_rgba(42,25,18,0.55)] space-y-5">
+            {holiday && (
+              <p className="rounded-xl border border-forest/25 bg-forest/5 px-4 py-3 text-sm text-ink/85">
+                <span className="font-bold text-forest">{f.holidayTitle}</span> {f.holidayText}
+              </p>
+            )}
             <div>
               <span className={label}>{f.date}</span>
               <div className="mt-2 flex flex-wrap gap-2">
                 {dates.map((d, i) => (
                   <button key={d} type="button" onClick={() => pickDate(d)} aria-pressed={form.date === d}
-                    className={`rounded-lg px-3 py-2 text-sm font-semibold border ${form.date === d ? 'bg-forest text-cream border-forest' : 'bg-white border-ink/20 text-ink hover:border-forest'}`}>
+                    className={`rounded-lg px-3 py-2 text-sm font-semibold border ${form.date === d ? (isClosedDay(d) ? 'bg-ink/70 text-cream border-ink/70' : 'bg-forest text-cream border-forest') : isClosedDay(d) ? 'bg-white border-ink/15 text-ink/60' : 'bg-white border-ink/20 text-ink hover:border-forest'}`}>
                     {i === 0 ? f.today : i === 1 ? f.tomorrow : formatDateLabel(d, lang)}
+                    {isClosedDay(d) && <span className="ml-1.5 text-xs font-normal">· {f.closedTag}</span>}
                   </button>
                 ))}
               </div>
             </div>
 
+            {closed ? (
+              <div className="rounded-xl border border-paprika/25 bg-cream px-5 py-5 text-center">
+                <CalendarX2 className="mx-auto text-paprika" size={28} aria-hidden="true" />
+                <p className="mt-2 font-bold text-ink">{f.closedTitle(formatDateLabel(form.date, lang))}</p>
+                <p className="mt-1 text-sm text-ink/75">{f.closedText}</p>
+              </div>
+            ) : (<>
             <div className="grid gap-5 sm:grid-cols-2">
               <label className={label}>{f.time}
                 <select className={field} value={form.time} onChange={(e) => set('time', e.target.value)} disabled={slots.length === 0}>
@@ -187,9 +205,11 @@ export function Reservation({ lang, onOpenPrivacy }: Props) {
               {err('consent')}
             </div>
 
+            </>)}
+
             {serverError && <p className="rounded-lg bg-paprika/10 px-4 py-3 text-sm text-paprika">{serverError}</p>}
 
-            <button type="submit" disabled={sending} className="btn-lift w-full rounded-full bg-paprika py-3.5 font-bold text-cream hover:bg-paprika-dark disabled:opacity-60">
+            <button type="submit" disabled={sending || closed} className="btn-lift w-full rounded-full bg-paprika py-3.5 font-bold text-cream hover:bg-paprika-dark disabled:opacity-60">
               {sending ? f.sending : f.submit}
             </button>
           </form>
