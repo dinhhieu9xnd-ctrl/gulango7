@@ -115,7 +115,7 @@ function sendTelegram(id, d, guests) {
     '👤 ' + d.fullName,
     '📞 ' + d.phone,
     '✉️ ' + d.email,
-    '💬 ' + (d.specialRequests || '-'),
+    ...noteLines(d.specialRequests),
     '🌐 ' + (d.language === 'hu' ? 'Tiếng Hungary' : 'Tiếng Anh'),
   ].join('\n');
   tg('sendMessage', {
@@ -126,6 +126,18 @@ function sendTelegram(id, d, guests) {
       { text: '❌ Từ chối', callback_data: 'no|' + id },
     ]] },
   });
+}
+
+// Ghi chú của khách: giữ bản gốc + thêm bản dịch tiếng Việt (Google Dịch)
+function noteLines(note) {
+  note = String(note || '').trim();
+  if (!note) return ['💬 -'];
+  const out = ['💬 ' + note];
+  try {
+    const vi = String(LanguageApp.translate(note, '', 'vi') || '').trim();
+    if (vi && vi.toLowerCase() !== note.toLowerCase()) out.push('🇻🇳 Dịch: ' + vi);
+  } catch (err) {}
+  return out;
 }
 
 function handleCallback(cq) {
