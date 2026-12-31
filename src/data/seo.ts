@@ -8,14 +8,14 @@ export const SEO: Record<Lang, { title: string; description: string; path: strin
   en: {
     title: 'Gulango 7 – Goulash Soup & Lángos | Hungarian Restaurant in Budapest',
     description:
-      'Traditional Hungarian restaurant on Rumbach Sebestyén utca, Budapest District VII: goulash soup, lángos, beef pörkölt, chicken paprikash and Hungarian wines. Open daily 11:00–00:00.',
+      'Traditional Hungarian restaurant on Rumbach Sebestyén utca, Budapest District VII: goulash soup, lángos, beef pörkölt, chicken paprikash and Hungarian wines. Open daily 11:00–22:30.',
     path: '/',
     ogLocale: 'en_US',
   },
   hu: {
     title: 'Gulango 7 – Gulyásleves & Lángos | Magyar étterem Budapesten',
     description:
-      'Hagyományos magyar étterem a Rumbach Sebestyén utcában, Budapest VII. kerületében: gulyásleves, lángos, marhapörkölt, csirkepaprikás és magyar borok. Nyitva minden nap 11:00–00:00.',
+      'Hagyományos magyar étterem a Rumbach Sebestyén utcában, Budapest VII. kerületében: gulyásleves, lángos, marhapörkölt, csirkepaprikás és magyar borok. Nyitva minden nap 11:00–22:30.',
     path: '/hu/',
     ogLocale: 'hu_HU',
   },
@@ -47,7 +47,7 @@ export function restaurantJsonLd(lang: Lang) {
         '@type': 'OpeningHoursSpecification',
         dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
         opens: SITE.hours.opens,
-        closes: '23:59',
+        closes: SITE.hours.closes,
       },
     ],
     servesCuisine: ['Hungarian'],

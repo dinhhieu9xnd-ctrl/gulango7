@@ -21,7 +21,7 @@ export const SITE = {
   phone: { display: '+36 30 699 9099', raw: '+36306999099' },
   email: 'gulangorestaurant@gmail.com',
 
-  hours: { opens: '11:00', closes: '00:00', kitchenLast: '23:30' },
+  hours: { opens: '11:00', closes: '22:30', kitchenLast: '22:00' },
 
   // Mạng xã hội: bật `enabled: true` khi tài khoản đã được tạo.
   social: {
@@ -48,7 +48,7 @@ export const SITE = {
 // Quy tắc đặt bàn — giống Mây và Gạo
 export const BOOKING = {
   slotStart: '11:00',
-  slotEnd: '23:00', // khung đặt cuối; bếp nhận món đến 23:30
+  slotEnd: '21:30', // khung đặt cuối; quán đóng 22:30, bếp nhận món đến 22:00 (từ 31/12/2026)
   slotMinutes: 30,
   minAdvanceMinutes: 60,
   maxAdvanceDays: 3,
