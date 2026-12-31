@@ -109,6 +109,7 @@ function sendTelegram(id, d, guests) {
   const text = [
     '🔔 ĐẶT BÀN MỚI – GULANGO 7',
     '',
+    ...dgBlock_(id),
     '🆔 ' + id,
     '📅 ' + d.reservationDate + '  🕐 ' + d.reservationTime,
     '👥 ' + guests + ' khách' + (guests > 10 ? '  ⚠️ NHÓM LỚN – kiểm tra chỗ trước khi xác nhận' : ''),
@@ -126,6 +127,12 @@ function sendTelegram(id, d, guests) {
       { text: '❌ Từ chối', callback_data: 'no|' + id },
     ]] },
   });
+}
+
+// Dòng cảnh báo đổi giờ / khách quay lại (phần ĐỔI GIỜ cuối file), kèm 1 dòng trống nếu có
+function dgBlock_(id) {
+  const l = dgTelegramLines_(id);
+  return l.length ? l.concat(['']) : [];
 }
 
 // Ghi chú của khách: giữ bản gốc + thêm bản dịch tiếng Việt (Google Dịch)
@@ -188,7 +195,11 @@ function handleCallback(cq) {
       hu: row[COL.lang - 1] === 'HU',
     };
     let mailNote = '';
-    try { sendFinalEmail(booking, status); } catch (err) { mailNote = ' (⚠️ không gửi được email cho khách)'; }
+    // Đổi giờ (phần ĐỔI GIỜ cuối file): xác nhận đơn mới → tự hủy đơn cũ cùng ngày, gửi 1 email gộp
+    let dg = null;
+    try { dg = dgOnDecision_(id, status); } catch (err) { console.error('DoiGio: ' + err); }
+    try { if (dg) dgSendEmail_(dg); else sendFinalEmail(booking, status); } catch (err) { mailNote = ' (⚠️ không gửi được email cho khách)'; }
+    if (dg) mailNote += dg.tgNote;
 
     const stamp = Utilities.formatDate(now, TZ, 'HH:mm dd/MM');
     const footer = status === 'Confirmed' ? '✅ ĐÃ XÁC NHẬN' : '❌ ĐÃ TỪ CHỐI';
@@ -373,3 +384,186 @@ function testReviewEmail() {
 function fmt(v, tz, pattern) { return v instanceof Date ? Utilities.formatDate(v, tz, pattern) : String(v); }
 function clean(v) { return String(v).replace(/^[=+\-@]/, "'$&").slice(0, 500); }
 function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+// Cấu hình cho Gulango 7 (dùng các hằng số trong Code.gs)
+const DG_CFG = {
+  name: 'Gulango 7',
+  tz: TZ,
+  sheetTz: () => SpreadsheetApp.openById(SPREADSHEET_ID).getSpreadsheetTimeZone(),
+  sheet: () => getSheet(),
+  cols: { id: COL.id, date: COL.date, time: COL.time, guests: COL.guests, name: COL.name, email: COL.email, phone: COL.phone, lang: COL.lang, status: COL.status, by: COL.by, at: COL.at },
+  windowMin: 180,
+  cancelledValue: 'Cancelled',
+  phone: RESTAURANT_PHONE,
+  signature: ['Gulango 7 – Gulyásleves & Lángos', 'Rumbach Sebestyén u. 7, 1075 Budapest', RESTAURANT_PHONE],
+  send: (o) => MailApp.sendEmail({ to: o.to, subject: o.subject, body: o.body, htmlBody: o.htmlBody, replyTo: RESTAURANT_EMAIL, name: 'Gulango 7' }),
+};
+
+// ═════════════════════════════════════════════════════════════════════
+// ĐỔI GIỜ ĐẶT BÀN (thêm 31/12/2026)
+// Khách đặt lại lần 2 CÙNG NGÀY, trùng CẢ SĐT và email, giờ cách nhau ≤ 3 tiếng,
+// đơn cũ còn hiệu lực và chưa tới giờ  →  coi là ĐỔI GIỜ:
+//   • Tin Telegram đơn mới ghi "🔁 ĐỔI GIỜ – thay cho đơn …"
+//   • Quán bấm ✅ đơn mới → đơn cũ tự chuyển Cancelled, khách nhận 1 email
+//     (đã hủy bàn cũ + xác nhận bàn mới)
+//   • Quán bấm ❌ đơn mới → đơn cũ giữ nguyên, email báo khách bàn cũ vẫn giữ
+// Trùng một phần (chỉ SĐT hoặc chỉ email, hoặc cùng ngày nhưng cách xa) → chỉ cảnh báo, KHÔNG tự hủy.
+// Khác ngày → khách quay lại, xử lý bình thường (Telegram ghi "⭐ Khách quay lại").
+// ═════════════════════════════════════════════════════════════════════
+
+let dgTzCache_ = null;
+function dgSheetTz_() { return dgTzCache_ || (dgTzCache_ = DG_CFG.sheetTz()); }
+
+function dgNormPhone_(v) { const d = String(v || '').replace(/\D/g, ''); return d.length >= 7 ? d.slice(-9) : ''; }
+function dgNormEmail_(v) { return String(v || '').trim().toLowerCase(); }
+
+function dgDate_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, dgSheetTz_(), 'yyyy-MM-dd');
+  const s = String(v || '').trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  m = s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/);
+  if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  return s;
+}
+
+function dgTime_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, dgSheetTz_(), 'HH:mm');
+  const m = String(v || '').match(/(\d{1,2}):(\d{2})/);
+  return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : String(v || '');
+}
+
+function dgMinutes_(t) { const m = String(t).match(/^(\d{2}):(\d{2})$/); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN; }
+
+function dgRows_() {
+  const sh = DG_CFG.sheet();
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  const c = DG_CFG.cols;
+  const width = Math.max.apply(null, Object.keys(c).map((k) => c[k]));
+  return sh.getRange(2, 1, last - 1, width).getValues().map((r, i) => ({
+    row: i + 2,
+    id: String(r[c.id - 1]).trim(),
+    date: dgDate_(r[c.date - 1]),
+    time: dgTime_(r[c.time - 1]),
+    guests: r[c.guests - 1],
+    name: String(r[c.name - 1] || ''),
+    email: String(r[c.email - 1] || '').trim(),
+    phone: String(r[c.phone - 1] || ''),
+    lang: String(r[c.lang - 1] || ''),
+    status: String(r[c.status - 1] || '').trim(),
+  }));
+}
+
+function dgActive_(s) { return /^(pending|confirmed)$/i.test(String(s).trim()); }
+
+// Phân tích đơn newId so với các đơn ĐẶT TRƯỚC nó trong Sheet
+function dgAnalyze_(newId) {
+  const rows = dgRows_();
+  const idx = rows.findIndex((r) => r.id === String(newId));
+  if (idx < 0) return null;
+  const me = rows[idx];
+  const myEmail = dgNormEmail_(me.email), myPhone = dgNormPhone_(me.phone), myMin = dgMinutes_(me.time);
+  const nowStr = Utilities.formatDate(new Date(), DG_CFG.tz, 'yyyy-MM-dd HH:mm');
+  let replace = null;
+  const warn = [];
+  let returning = 0;
+  for (let i = 0; i < idx; i++) {
+    const o = rows[i];
+    if (!o.id || o.id === me.id) continue;
+    const emailEq = myEmail && dgNormEmail_(o.email) === myEmail;
+    const phoneEq = myPhone && dgNormPhone_(o.phone) === myPhone;
+    if (!emailEq && !phoneEq) continue;
+    if (o.date !== me.date) {
+      if (/^confirmed$/i.test(o.status) && o.date < me.date) returning++;
+      continue;
+    }
+    if (!dgActive_(o.status)) continue;
+    const gap = Math.abs(dgMinutes_(o.time) - myMin);
+    const notPassed = (o.date + ' ' + o.time) > nowStr;
+    if (emailEq && phoneEq && gap <= DG_CFG.windowMin && notPassed) replace = o; // giữ đơn gần nhất (đặt sau cùng)
+    else warn.push(o);
+  }
+  return { me: me, replace: replace, warn: warn.filter((w) => w !== replace), returning: returning };
+}
+
+function dgStatusVi_(s) { return /^confirmed$/i.test(s) ? 'đã xác nhận' : /^pending$/i.test(s) ? 'chờ xác nhận' : s; }
+
+// Các dòng thêm vào tin Telegram của đơn mới
+function dgTelegramLines_(newId) {
+  try {
+    const a = dgAnalyze_(newId);
+    if (!a) return [];
+    const out = [];
+    if (a.replace) {
+      out.push('🔁 ĐỔI GIỜ – thay cho đơn ' + a.replace.id + ' lúc ' + a.replace.time + ' cùng ngày (' + dgStatusVi_(a.replace.status) + ')');
+      out.push('→ Bấm ✅ Xác nhận đơn này thì đơn cũ tự hủy, khách nhận 1 email. Bấm ❌ thì đơn cũ giữ nguyên.');
+    }
+    a.warn.forEach((w) => out.push('⚠️ Khách này đã có đơn ' + w.id + ' ngày ' + w.date + ' lúc ' + w.time + ' (' + dgStatusVi_(w.status) + ') – kiểm tra trước khi xác nhận. Đơn cũ KHÔNG tự hủy.'));
+    if (a.returning > 0) out.push('⭐ Khách quay lại – đã có ' + a.returning + ' lần đặt bàn trước');
+    return out;
+  } catch (err) {
+    console.error('DoiGio Telegram: ' + err);
+    return [];
+  }
+}
+
+// Gọi khi quán bấm nút cho đơn newId (status 'Confirmed' / 'Declined').
+// Trả về null nếu không phải đổi giờ (khi đó gửi email như cũ).
+function dgOnDecision_(newId, status) {
+  const a = dgAnalyze_(newId);
+  if (!a || !a.replace) return null;
+  const ok = /^confirmed$/i.test(status);
+  if (ok) {
+    const sh = DG_CFG.sheet();
+    sh.getRange(a.replace.row, DG_CFG.cols.status).setValue(DG_CFG.cancelledValue);
+    if (DG_CFG.cols.by) sh.getRange(a.replace.row, DG_CFG.cols.by).setValue('Tự hủy – đổi sang ' + a.me.id);
+    if (DG_CFG.cols.at) sh.getRange(a.replace.row, DG_CFG.cols.at).setValue(new Date());
+  }
+  return {
+    me: a.me, old: a.replace, ok: ok,
+    tgNote: ok ? '\n🔁 Đã tự hủy đơn cũ ' + a.replace.id + ' (' + a.replace.time + ')' : '\n🔁 Đơn cũ ' + a.replace.id + ' (' + a.replace.time + ') vẫn giữ nguyên',
+  };
+}
+
+// Email duy nhất gửi khách khi đổi giờ
+function dgSendEmail_(dg) {
+  const me = dg.me, old = dg.old, R = DG_CFG.name;
+  const hu = /^hu$/i.test(me.lang);
+  let subject, lines;
+  if (hu) {
+    subject = dg.ok ? R + ' – Foglalása módosult: ' + me.date + ', ' + me.time : R + ' – Az új időpontról';
+    lines = dg.ok ? [
+      'Kedves ' + me.name + '!', '',
+      'Megkaptuk az új foglalását, és visszaigazoljuk: ' + me.date + ', ' + me.time + ', ' + me.guests + ' fő.',
+      'A korábbi foglalását ugyanerre a napra (' + old.time + ', azonosító: ' + old.id + ') töröltük, így egy asztal vár Önre.',
+      'Ha mégis mindkét foglalást meg szeretné tartani, kérjük, válaszoljon erre az e-mailre.', '',
+      'Foglalási azonosító: ' + me.id, '', 'Várjuk szeretettel!',
+    ] : [
+      'Kedves ' + me.name + '!', '',
+      'Sajnos az új időpontra (' + me.date + ', ' + me.time + ') nem tudunk asztalt biztosítani.',
+      'Korábbi foglalása (' + old.date + ', ' + old.time + ', ' + old.guests + ' fő, azonosító: ' + old.id + ') továbbra is érvényes.',
+      'Ha más időpontot szeretne, hívjon minket a ' + DG_CFG.phone + ' számon.',
+    ];
+  } else {
+    subject = dg.ok ? R + ' – Your reservation has been changed to ' + me.date + ', ' + me.time : R + ' – About your new time request';
+    lines = dg.ok ? [
+      'Dear ' + me.name + ',', '',
+      'We received your new reservation and it is confirmed: ' + me.date + ', ' + me.time + ', ' + me.guests + ' guests.',
+      'Your earlier booking for the same day (' + old.time + ', reference ' + old.id + ') has been cancelled, so you have one table with us.',
+      'If you meant to keep both bookings, simply reply to this email.', '',
+      'Booking reference: ' + me.id, '', 'See you soon!',
+    ] : [
+      'Dear ' + me.name + ',', '',
+      'Unfortunately we cannot offer a table at your new requested time (' + me.date + ', ' + me.time + ').',
+      'Your original reservation (' + old.date + ', ' + old.time + ', ' + old.guests + ' guests, reference ' + old.id + ') is still valid.',
+      'If you would like another time, please call us on ' + DG_CFG.phone + '.',
+    ];
+  }
+  const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const body = lines.join('\n') + '\n\n' + DG_CFG.signature.join('\n');
+  const htmlBody = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#222;max-width:560px">' +
+    lines.map((l) => (l === '' ? '' : '<p style="margin:0 0 10px">' + esc(l) + '</p>')).join('') +
+    '<p style="margin-top:18px;color:#555">' + DG_CFG.signature.map(esc).join('<br>') + '</p></div>';
+  DG_CFG.send({ to: me.email, subject: subject, body: body, htmlBody: htmlBody });
+}
